@@ -1,5 +1,5 @@
 /* ═══════════════════════════════════════════════════════════════════
-   FEELING COMPASS 2.0 — CONTENT FILE  (js/data.js)
+   FEELING COMPASS 2.1 — CONTENT FILE  (js/data.js)
    ───────────────────────────────────────────────────────────────────
    This is the ONE file to edit if you want to change the words in the
    app. You don't need to touch app.js for content changes.
@@ -8,16 +8,17 @@
      1. WEATHER        — the "inner weather" choices on the first step
      2. Q1 – Q4        — the checkbox options for each question
      3. EMOTION_MAP    — which emotions each option points toward
-     4. PROFILES       — the writing for each emotion
-     5. QUESTIONS      — titles, hints and colors for each question step
-     6. WEATHER_WEIGHTS— how the weather gently nudges the results
-     7. SAFETY         — crisis resources + words that show the safety card
+     4. KEYWORDS       — simple words in the "Something else?" boxes
+     5. PROFILES       — the writing for each emotion
+     6. QUESTIONS      — titles, hints and colors for each question step
+     7. WEATHER_WEIGHTS— how the weather gently nudges the results
+     8. SAFETY         — crisis resources + words that show the safety card
 
    Editing rules (so nothing breaks):
      • Keep the quotes, commas and brackets exactly as you see them.
      • Options in Q1–Q4 must match their EMOTION_MAP entry EXACTLY
        (same spelling, same apostrophes).
-     • Every emotion named in EMOTION_MAP must exist in PROFILES.
+     • Every emotion named in EMOTION_MAP or KEYWORDS must exist in PROFILES.
      • To add an emotion: copy a whole profile block in PROFILES,
        give it a new key (lowercase, no spaces), and fill in all 6 fields.
      • After editing, open index.html and do a test check-in.
@@ -36,274 +37,299 @@ const WEATHER = [
 
 // ──────────────────────────────────────────────
 //  2. OPTION DATA (Q1–Q4)
-//  The first part of each list is from v1. New options are marked
-//  "Added in v2".
+//  The order is on purpose: happy, in-between, body and hard options
+//  are mixed together so the list doesn't feel like a list of problems.
+//  Each list starts with a good feeling, and there are never more than
+//  2 hard options in a row. Please keep that mix if you add more.
+//  Under each question there is also a "Something else?" box where
+//  people can type their own words (see KEYWORDS below).
 // ──────────────────────────────────────────────
 const Q1 = [
-  "I'm missing someone",
-  "I had a bad day",
-  "I got into a fight",
-  "Someone I love hurt me",
-  "I feel disappointed in a friend or family member",
-  "I feel ignored or forgotten",
-  "I feel overwhelmed",
-  "I feel like I failed at something",
-  "I feel misunderstood",
+  "Honestly, I'm pretty happy today",
+  "I had a bad day / things keep going wrong",
+  "I'm missing someone (or something I lost)",
+  "I'm excited or hopeful about something",
+  "I'm stressed about school, grades, or the future",
+  "I'm sick or not feeling well",
+  "I got into a fight or argument (friends, family, anyone)",
+  "I feel left out, invisible, or disconnected",
+  "I'm feeling calm / chill",
   "I don't know what happened, I just feel off",
-  "I feel left out or excluded",
-  "Someone didn't show up for me",
-  "I had an awkward or embarrassing moment",
-  "I feel pressure (school, expectations, etc.)",
-  "Something didn't go the way I hoped",
-  "I'm comparing myself to others",
-  "I feel disconnected from people",
-  "I'm overthinking something small",
-  "I'm dealing with change (friendship, routine, life)",
-  "I lost something important (person, opportunity, version of myself)",
-  "I feel stuck or unmotivated",
-  "I feel like I disappointed someone",
-  "I'm questioning a relationship",
-  "I feel like I'm not enough",
-  // ── Added in v2 ──
-  "I had a conflict with my family",
-  "Social media is making me compare myself",
-  "I'm stressed about a test or a grade",
-  "Things keep going wrong no matter what I try",
-  "Someone has something I wish I had",
-  "I'm remembering how things used to be",
-  "I opened up to someone",
-  "Something good happened but I feel weird about it",
+  "Someone hurt me or let me down",
+  "I feel overwhelmed",
+  "I had fun with friends",
+  "A friendship or relationship feels off or is drifting apart",
+  "I didn't sleep well",
+  "I feel behind or keep comparing myself to others",
+  "I'm proud of myself",
+  "I feel like I failed or let someone down",
+  "I got bad news or something didn't go how I hoped",
   "I'm excited but nervous",
-  "I'm proud of something",
-  "I'm feeling hopeful about something",
+  "I'm worried about someone I care about",
+  "I feel misunderstood",
+  "I feel loved or cared about",
+  "I'm homesick or missing how things used to be",
+  "My body is sore or in pain",
+  "I feel like I'm not enough",
+  "I'm dealing with change (friendship, routine, life)",
+  "I feel stuck or unmotivated",
   "Something I was worried about worked out",
-  "Someone was kind to me",
-  "Honestly, today was a good day"
+  "I had an awkward or embarrassing moment",
+  "I opened up to someone",
+  "Something good happened but I feel weird about it"
 ];
 
 const Q2 = [
-  "I feel numb",
+  "Happy / smiley",
+  "Anxious / tight in my chest",
+  "Tired / sleepy",
   "I want to cry",
-  "I feel angry",
-  "I feel anxious",
-  "I feel guilty",
-  "I feel embarrassed",
-  "I keep replaying it in my head",
-  "I want to isolate",
-  "I want comfort",
-  "I want closure",
-  "Heavy / weighed down",
-  "Empty",
-  "Restless",
-  "Tight in my chest",
-  "Overstimulated",
-  "Drained",
-  "On edge",
-  "Sensitive / easily hurt",
-  "Distant from everything",
-  "Like I'm pretending to be okay",
-  "Conflicted (two feelings at once)",
-  "Like something is missing",
-  "Stuck in a loop",
-  "Frozen / can't act",
-  "Like I want to disappear",
-  // ── Added in v2 ──
-  "Frustrated / irritated",
-  "Jealous",
-  "Exposed / raw",
-  "Wistful",
-  "Calm / settled",
-  "Lighter than before",
-  "Hopeful",
-  "Proud of myself",
+  "Calm / chill",
+  "Angry or irritated",
+  "I keep replaying or overthinking it",
   "Buzzing with excitement",
-  "Grateful"
+  "Drained or heavy",
+  "Bored / meh",
+  "Numb or empty, like nothing feels fun",
+  "Achy, sore, or headache-y",
+  "Restless, on edge, or overstimulated",
+  "Playful / silly",
+  "I feel embarrassed",
+  "I feel guilty",
+  "Lighter / hopeful",
+  "Sensitive / raw",
+  "Conflicted (two feelings at once)",
+  "Distant / I want to be alone",
+  "Like I'm pretending to be okay",
+  "Proud",
+  "Frozen / can't act",
+  "Hungry, queasy, or just off",
+  "Jealous",
+  "Like I want to disappear",
+  "Warm, grateful, or loved",
+  "Wistful",
+  "Rested / recharged",
+  "Like myself"
 ];
 
 const Q3 = [
-  "Avoiding people",
+  "Just enjoying it",
   "Scrolling / distracting myself",
-  "Replaying conversations",
-  "Overanalyzing everything",
-  "Wanting reassurance",
-  "Pulling away from someone",
+  "Avoiding people or pulling away",
+  "Hanging out or laughing with people",
+  "Holding it in / acting like it doesn't matter",
+  "Resting, napping, or taking it easy",
   "Snapping at people",
-  "Overworking / trying to be perfect",
-  "Doing nothing / procrastinating",
-  "Seeking validation",
-  "Trying to act like it doesn't matter",
-  "Wanting to explain myself",
-  "Holding everything in",
-  "Just feeling sad",
-  "Wanting to reach out",
-  // ── Added in v2 ──
-  "Looking at old photos or messages",
+  "Looking for reassurance or validation",
   "Telling someone my good news",
+  "Overworking / trying to be perfect",
+  "Wanting to reach out",
+  "Doing nothing / procrastinating",
+  "Doing something I love (music, art, games, anything)",
+  "Wanting to explain myself",
+  "Just feeling sad",
+  "Looking at old photos or messages",
   "Taking care of myself",
   "Saying thank you to someone"
 ];
 
 const Q4 = [
-  "I wish they understood me",
-  "I wish I could talk to them again",
-  "I wish I could undo something",
+  "I wish this feeling could last",
+  "I wish someone would really get me (without me having to explain)",
+  "I wish I could just rest",
+  "I wish I could see or talk to them again",
+  "I wish I had more control over my life",
+  "I want to celebrate a little",
   "I wish someone would comfort me",
-  "I wish I could stop caring",
-  "I wish I felt chosen",
-  "I wish I had control",
-  "I wish I knew what to do next",
-  "I wish I mattered more",
-  "I wish things felt normal again",
-  "I wish I understood my feelings",
-  "I wish I could move on",
-  "I wish I could be heard without explaining everything",
-  "I wish someone would notice without me asking",
-  "I wish I felt secure",
+  "I wish I could undo something",
+  "I wish I knew what I'm feeling or what to do next",
+  "I wish I felt chosen, like I matter",
   "I wish I could stop overthinking",
-  "I wish I could be with them",
-  "I wish I was alone",
-  "I wish I had agency over my life",
-  // ── Added in v2 ──
-  "I wish things were like they used to be",
-  "I wish I had what they have",
   "I wish I could share this with someone",
-  "I wish this feeling could last"
+  "I wish things felt normal, like they used to",
+  "I wish I could move on or get closure",
+  "I wish something fun would happen",
+  "I wish I felt secure",
+  "I wish I could stop caring",
+  "I want to just enjoy this moment",
+  "I wish I had what they have",
+  "I wish I was alone"
 ];
 
 // ──────────────────────────────────────────────
 //  3. EMOTION MAP (option → emotions it points toward, 1 point each)
 // ──────────────────────────────────────────────
 const EMOTION_MAP = {
-  // Q1
-  "I'm missing someone":                                                   ["grief","longing","sadness"],
-  "I had a bad day":                                                       ["exhaustion","overwhelm","sadness"],
-  "I got into a fight":                                                    ["anger","hurt","betrayal"],
-  "Someone I love hurt me":                                                ["hurt","betrayal","anger","sadness"],
-  "I feel disappointed in a friend or family member":                      ["disappointment","sadness"],
-  "I feel ignored or forgotten":                                           ["rejection","loneliness","hurt"],
-  "I feel overwhelmed":                                                    ["overwhelm","anxiety"],
-  "I feel like I failed at something":                                     ["shame","guilt","disappointment"],
-  "I feel misunderstood":                                                  ["loneliness","hurt","confusion"],
-  "I don't know what happened, I just feel off":                           ["confusion","numbness"],
-  "I feel left out or excluded":                                           ["rejection","loneliness"],
-  "Someone didn't show up for me":                                         ["disappointment","hurt","loneliness"],
-  "I had an awkward or embarrassing moment":                               ["shame"],
-  "I feel pressure (school, expectations, etc.)":                          ["anxiety","overwhelm"],
-  "Something didn't go the way I hoped":                                   ["disappointment","sadness"],
-  "I'm comparing myself to others":                                        ["shame","anxiety"],
-  "I feel disconnected from people":                                       ["loneliness","numbness"],
-  "I'm overthinking something small":                                      ["anxiety","confusion"],
-  "I'm dealing with change (friendship, routine, life)":                   ["grief","confusion","anxiety"],
-  "I lost something important (person, opportunity, version of myself)":   ["grief","sadness","longing"],
-  "I feel stuck or unmotivated":                                           ["helplessness","exhaustion","numbness"],
-  "I feel like I disappointed someone":                                    ["guilt","shame"],
-  "I'm questioning a relationship":                                        ["confusion","anxiety","longing"],
-  "I feel like I'm not enough":                                            ["shame","hurt"],
-  // Q1 — added in v2
-  "I had a conflict with my family":                    ["frustration","hurt","anger"],
-  "Social media is making me compare myself":           ["envy","shame","anxiety"],
-  "I'm stressed about a test or a grade":               ["anxiety","fear","overwhelm"],
-  "Things keep going wrong no matter what I try":       ["frustration","helplessness","exhaustion"],
-  "Someone has something I wish I had":                 ["envy","longing"],
-  "I'm remembering how things used to be":              ["nostalgia","longing","grief"],
-  "I opened up to someone":                             ["vulnerability","hope"],
-  "Something good happened but I feel weird about it":  ["confusion","vulnerability","relief"],
-  "I'm excited but nervous":                            ["excitement","anxiety","vulnerability"],
-  "I'm proud of something":                             ["pride","contentment"],
-  "I'm feeling hopeful about something":                ["hope","excitement"],
-  "Something I was worried about worked out":           ["relief","gratitude"],
-  "Someone was kind to me":                             ["gratitude","contentment"],
-  "Honestly, today was a good day":                     ["contentment","gratitude","hope"],
-  // Q2
-  "I feel numb":                       ["numbness","grief"],
-  "I want to cry":                     ["sadness","grief","hurt"],
-  "I feel angry":                      ["anger"],
-  "I feel anxious":                    ["anxiety"],
-  "I feel guilty":                     ["guilt"],
-  "I feel embarrassed":                ["shame"],
-  "I keep replaying it in my head":    ["anxiety","confusion","hurt"],
-  "I want to isolate":                 ["loneliness","numbness"],
-  "I want comfort":                    ["longing","sadness"],
-  "I want closure":                    ["longing","confusion"],
-  "Heavy / weighed down":              ["grief","exhaustion"],
-  "Empty":                             ["numbness","grief"],
-  "Restless":                          ["anxiety"],
-  "Tight in my chest":                 ["anxiety","grief"],
-  "Overstimulated":                    ["overwhelm"],
-  "Drained":                           ["exhaustion"],
-  "On edge":                           ["anxiety","anger"],
-  "Sensitive / easily hurt":           ["hurt"],
-  "Distant from everything":           ["numbness","loneliness"],
-  "Like I'm pretending to be okay":    ["grief","exhaustion","loneliness"],
-  "Conflicted (two feelings at once)": ["confusion"],
-  "Like something is missing":         ["longing","grief"],
-  "Stuck in a loop":                   ["anxiety","confusion"],
-  "Frozen / can't act":                ["helplessness","numbness"],
-  "Like I want to disappear":          ["grief","overwhelm","numbness"],
-  // Q2 — added in v2
-  "Frustrated / irritated":   ["frustration","anger"],
-  "Jealous":                  ["envy"],
-  "Exposed / raw":            ["vulnerability","hurt"],
-  "Wistful":                  ["nostalgia","longing"],
-  "Calm / settled":           ["contentment","relief"],
-  "Lighter than before":      ["relief","hope"],
-  "Hopeful":                  ["hope"],
-  "Proud of myself":          ["pride"],
-  "Buzzing with excitement":  ["excitement"],
-  "Grateful":                 ["gratitude"],
-  // Q3
-  "Avoiding people":                       ["loneliness","numbness"],
-  "Scrolling / distracting myself":        ["numbness","anxiety"],
-  "Replaying conversations":               ["anxiety","confusion","hurt"],
-  "Overanalyzing everything":              ["anxiety","confusion"],
-  "Wanting reassurance":                   ["anxiety","loneliness"],
-  "Pulling away from someone":             ["numbness","loneliness"],
-  "Snapping at people":                    ["anger","overwhelm"],
-  "Overworking / trying to be perfect":    ["anxiety","guilt","exhaustion"],
-  "Doing nothing / procrastinating":       ["helplessness","numbness","exhaustion"],
-  "Seeking validation":                    ["rejection","shame","anxiety"],
-  "Trying to act like it doesn't matter":  ["numbness","hurt"],
-  "Wanting to explain myself":             ["hurt","confusion","loneliness"],
-  "Holding everything in":                 ["exhaustion","numbness","grief"],
-  "Just feeling sad":                      ["sadness"],
-  "Wanting to reach out":                  ["longing","loneliness"],
-  // Q3 — added in v2
-  "Looking at old photos or messages":  ["nostalgia","longing"],
-  "Telling someone my good news":       ["excitement","pride"],
-  "Taking care of myself":              ["contentment","hope"],
-  "Saying thank you to someone":        ["gratitude"],
-  // Q4
-  "I wish they understood me":                            ["loneliness","hurt"],
-  "I wish I could talk to them again":                    ["longing","grief"],
-  "I wish I could undo something":                        ["guilt"],
-  "I wish someone would comfort me":                      ["longing","loneliness"],
-  "I wish I could stop caring":                           ["exhaustion","hurt"],
-  "I wish I felt chosen":                                 ["rejection","loneliness"],
-  "I wish I had control":                                 ["anxiety","helplessness"],
-  "I wish I knew what to do next":                        ["confusion","helplessness"],
-  "I wish I mattered more":                               ["rejection","shame"],
-  "I wish things felt normal again":                      ["grief","longing"],
-  "I wish I understood my feelings":                      ["confusion"],
-  "I wish I could move on":                               ["grief","longing"],
-  "I wish I could be heard without explaining everything":["loneliness","hurt"],
-  "I wish someone would notice without me asking":        ["loneliness","rejection"],
-  "I wish I felt secure":                                 ["anxiety","fear"],
-  "I wish I could stop overthinking":                     ["anxiety"],
-  "I wish I could be with them":                          ["longing","grief"],
-  "I wish I was alone":                                   ["overwhelm","exhaustion"],
-  "I wish I had agency over my life":                     ["helplessness","anxiety"],
-  // Q4 — added in v2
-  "I wish things were like they used to be":  ["nostalgia","grief"],
-  "I wish I had what they have":              ["envy","longing"],
-  "I wish I could share this with someone":   ["excitement","longing"],
-  "I wish this feeling could last":           ["contentment","gratitude"]
+  // Q1 — What happened?
+  "Honestly, I'm pretty happy today":                           ["joy","contentment","gratitude"],
+  "I had a bad day / things keep going wrong":                  ["frustration","exhaustion","sadness","helplessness"],
+  "I'm missing someone (or something I lost)":                  ["grief","longing","sadness"],
+  "I'm excited or hopeful about something":                     ["excitement","hope","joy"],
+  "I'm stressed about school, grades, or the future":           ["anxiety","fear","overwhelm"],
+  "I'm sick or not feeling well":                               ["rundown","exhaustion"],
+  "I got into a fight or argument (friends, family, anyone)":   ["anger","hurt","frustration"],
+  "I feel left out, invisible, or disconnected":                ["loneliness","rejection","hurt"],
+  "I'm feeling calm / chill":                                   ["calm","contentment"],
+  "I don't know what happened, I just feel off":                ["confusion","numbness"],
+  "Someone hurt me or let me down":                             ["hurt","disappointment","betrayal","anger"],
+  "I feel overwhelmed":                                         ["overwhelm","anxiety"],
+  "I had fun with friends":                                     ["playful","joy","connected"],
+  "A friendship or relationship feels off or is drifting apart":["grief","confusion","loneliness","anxiety"],
+  "I didn't sleep well":                                        ["exhaustion","rundown"],
+  "I feel behind or keep comparing myself to others":           ["envy","shame","anxiety"],
+  "I'm proud of myself":                                        ["pride","joy"],
+  "I feel like I failed or let someone down":                   ["shame","guilt","disappointment"],
+  "I got bad news or something didn't go how I hoped":          ["disappointment","sadness","fear"],
+  "I'm excited but nervous":                                    ["excitement","anxiety","vulnerability"],
+  "I'm worried about someone I care about":                     ["anxiety","helplessness","sadness"],
+  "I feel misunderstood":                                       ["loneliness","hurt","confusion"],
+  "I feel loved or cared about":                                ["connected","gratitude","joy"],
+  "I'm homesick or missing how things used to be":              ["nostalgia","longing","loneliness"],
+  "My body is sore or in pain":                                 ["rundown","frustration"],
+  "I feel like I'm not enough":                                 ["shame","hurt"],
+  "I'm dealing with change (friendship, routine, life)":        ["grief","confusion","anxiety"],
+  "I feel stuck or unmotivated":                                ["helplessness","exhaustion","numbness"],
+  "Something I was worried about worked out":                   ["relief","gratitude"],
+  "I had an awkward or embarrassing moment":                    ["shame"],
+  "I opened up to someone":                                     ["vulnerability","hope","connected"],
+  "Something good happened but I feel weird about it":          ["confusion","vulnerability","relief"],
+  // Q2 — What reaction are you having?
+  "Happy / smiley":                          ["joy","contentment"],
+  "Anxious / tight in my chest":             ["anxiety","grief"],
+  "Tired / sleepy":                          ["exhaustion","rundown"],
+  "I want to cry":                           ["sadness","grief","hurt"],
+  "Calm / chill":                            ["calm","contentment","relief"],
+  "Angry or irritated":                      ["anger","frustration"],
+  "I keep replaying or overthinking it":     ["anxiety","confusion","hurt"],
+  "Buzzing with excitement":                 ["excitement","joy"],
+  "Drained or heavy":                        ["exhaustion","grief"],
+  "Bored / meh":                             ["boredom","numbness"],
+  "Numb or empty, like nothing feels fun":   ["numbness","grief","longing"],
+  "Achy, sore, or headache-y":               ["rundown"],
+  "Restless, on edge, or overstimulated":    ["anxiety","overwhelm","anger"],
+  "Playful / silly":                         ["playful","joy"],
+  "I feel embarrassed":                      ["shame"],
+  "I feel guilty":                           ["guilt"],
+  "Lighter / hopeful":                       ["relief","hope"],
+  "Sensitive / raw":                         ["hurt","vulnerability"],
+  "Conflicted (two feelings at once)":       ["confusion"],
+  "Distant / I want to be alone":            ["numbness","loneliness"],
+  "Like I'm pretending to be okay":          ["grief","exhaustion","loneliness"],
+  "Proud":                                   ["pride","joy"],
+  "Frozen / can't act":                      ["helplessness","numbness"],
+  "Hungry, queasy, or just off":             ["rundown"],
+  "Jealous":                                 ["envy"],
+  "Like I want to disappear":                ["grief","overwhelm","numbness"],
+  "Warm, grateful, or loved":                ["gratitude","connected"],
+  "Wistful":                                 ["nostalgia","longing"],
+  "Rested / recharged":                      ["calm","contentment"],
+  "Like myself":                             ["contentment","calm"],
+  // Q3 — What are you doing because of it?
+  "Just enjoying it":                                     ["joy","contentment"],
+  "Scrolling / distracting myself":                       ["numbness","anxiety"],
+  "Avoiding people or pulling away":                      ["loneliness","numbness"],
+  "Hanging out or laughing with people":                  ["playful","connected","joy"],
+  "Holding it in / acting like it doesn't matter":        ["numbness","hurt","exhaustion"],
+  "Resting, napping, or taking it easy":                  ["rundown","calm"],
+  "Snapping at people":                                   ["anger","overwhelm"],
+  "Looking for reassurance or validation":                ["anxiety","rejection","loneliness"],
+  "Telling someone my good news":                         ["excitement","pride","connected"],
+  "Overworking / trying to be perfect":                   ["anxiety","guilt","exhaustion"],
+  "Wanting to reach out":                                 ["longing","loneliness"],
+  "Doing nothing / procrastinating":                      ["helplessness","numbness","boredom"],
+  "Doing something I love (music, art, games, anything)": ["joy","playful","calm"],
+  "Wanting to explain myself":                            ["hurt","confusion","loneliness"],
+  "Just feeling sad":                                     ["sadness"],
+  "Looking at old photos or messages":                    ["nostalgia","longing"],
+  "Taking care of myself":                                ["contentment","hope","calm"],
+  "Saying thank you to someone":                          ["gratitude","connected"],
+  // Q4 — What do you wish could happen?
+  "I wish this feeling could last":                                     ["contentment","gratitude","joy"],
+  "I wish someone would really get me (without me having to explain)":  ["loneliness","hurt","rejection"],
+  "I wish I could just rest":                                           ["rundown","exhaustion"],
+  "I wish I could see or talk to them again":                           ["longing","grief"],
+  "I wish I had more control over my life":                             ["helplessness","anxiety"],
+  "I want to celebrate a little":                                       ["pride","joy","playful"],
+  "I wish someone would comfort me":                                    ["longing","loneliness","sadness"],
+  "I wish I could undo something":                                      ["guilt"],
+  "I wish I knew what I'm feeling or what to do next":                  ["confusion","helplessness"],
+  "I wish I felt chosen, like I matter":                                ["rejection","loneliness","shame"],
+  "I wish I could stop overthinking":                                   ["anxiety"],
+  "I wish I could share this with someone":                             ["excitement","connected","longing"],
+  "I wish things felt normal, like they used to":                       ["grief","longing","nostalgia"],
+  "I wish I could move on or get closure":                              ["grief","longing","confusion"],
+  "I wish something fun would happen":                                  ["boredom","playful","hope"],
+  "I wish I felt secure":                                               ["anxiety","fear"],
+  "I wish I could stop caring":                                         ["exhaustion","hurt"],
+  "I want to just enjoy this moment":                                   ["calm","contentment"],
+  "I wish I had what they have":                                        ["envy","longing"],
+  "I wish I was alone":                                                 ["overwhelm","exhaustion"]
 };
 
 // ──────────────────────────────────────────────
-//  4. EMOTION PROFILES
+//  4. KEYWORDS — for the small "Something else?" boxes only
+//  If someone types in a "Something else?" box, each word below that
+//  appears in what they typed adds 1 point to its emotion.
+//    • Words match whole words, not case-sensitive ("Sad" = "sad").
+//    • A word ending in * matches anything that starts with it
+//      ("excit*" matches excited, exciting, excitement).
+//    • Each box can add at most 3 points, so a long note can't take over.
+//    • A word right after "not", "don't", "never" etc. is skipped
+//      ("not happy" doesn't count as happy).
+//    • The big journal box at the end is NOT scored with these words.
+//  One word per line (no spaces). The emotion must exist in PROFILES.
+// ──────────────────────────────────────────────
+const KEYWORDS = {
+  // happy, calm, good stuff
+  "happy": "joy", "happi*": "joy", "glad": "joy", "good": "joy", "great": "joy",
+  "amazing": "joy", "awesome": "joy", "yay": "joy", "smil*": "joy",
+  "calm*": "calm", "chill*": "calm", "relax*": "calm", "peaceful": "calm", "cozy": "calm",
+  "excit*": "excitement", "hyped": "excitement", "pumped": "excitement",
+  "proud": "pride",
+  "grateful": "gratitude", "thankful": "gratitude", "thanks": "gratitude",
+  "hope": "hope", "hopeful": "hope", "hoping": "hope", "hopeless": "helplessness", "helpless": "helplessness",
+  "loved": "connected", "cared": "connected", "hug": "connected", "hugs": "connected", "hugged": "connected",
+  "fun": "playful", "funny": "playful", "laugh*": "playful", "silly": "playful", "goofy": "playful",
+  "relieved": "relief", "relief": "relief",
+  "satisfied": "contentment",
+  // body
+  "sick": "rundown", "ill": "rundown", "sore": "rundown", "hurts": "rundown", "pain": "rundown",
+  "headache*": "rundown", "ache*": "rundown", "achy": "rundown", "fever": "rundown",
+  "nause*": "rundown", "cramps": "rundown", "tired": "rundown", "sleepy": "rundown",
+  "exhausted": "exhaustion", "drained": "exhaustion", "burnt": "exhaustion",
+  // hard feelings
+  "sad": "sadness", "sadness": "sadness", "unhappy": "sadness", "cry": "sadness", "crying": "sadness", "cried": "sadness",
+  "tears": "sadness", "upset": "sadness", "miserable": "sadness",
+  "mad": "anger", "angry": "anger", "furious": "anger", "hate": "anger",
+  "annoy*": "frustration", "frustrat*": "frustration", "irritat*": "frustration", "ugh": "frustration",
+  "nervous": "anxiety", "worr*": "anxiety", "anxious": "anxiety", "anxiety": "anxiety",
+  "stress*": "anxiety", "panic*": "anxiety", "overthink*": "anxiety",
+  "scared": "fear", "afraid": "fear", "terrified": "fear",
+  "lonely": "loneliness", "loneliness": "loneliness", "alone": "loneliness", "isolated": "loneliness",
+  "bored": "boredom", "boring": "boredom", "meh": "boredom",
+  "overwhelm*": "overwhelm",
+  "guilt*": "guilt",
+  "embarrass*": "shame", "ashamed": "shame", "cringe": "shame",
+  "jealous": "envy", "envious": "envy",
+  "confus*": "confusion", "idk": "confusion",
+  "hurt": "hurt", "betray*": "betrayal",
+  "numb": "numbness", "empty": "numbness",
+  "miss": "longing", "missing": "longing", "missed": "longing", "homesick": "longing",
+  "nostalgic": "nostalgia",
+  "grief": "grief", "griev*": "grief", "died": "grief",
+  "vulnerable": "vulnerability"
+};
+
+// Words that cancel the keyword right after them ("not happy").
+const KEYWORD_NEGATORS = ["not", "no", "never", "dont", "don't", "isnt", "isn't", "wasnt", "wasn't",
+  "arent", "aren't", "cant", "can't", "didnt", "didn't", "hardly", "barely"];
+
+// ──────────────────────────────────────────────
+//  5. EMOTION PROFILES
 //  label = name shown · accent = color (hex) · description = why it makes sense
 //  deeper = the feeling underneath · need = what you may need · question = journal prompt
 //  The first 18 are from v1 (words unchanged; accent colors updated for v2).
+//  Then the v2 emotions, then the v2.1 emotions at the bottom.
 // ──────────────────────────────────────────────
 const PROFILES = {
   grief: {
@@ -527,15 +553,64 @@ const PROFILES = {
   contentment: {
     label: "Contentment",
     accent: "#4fa9d6",
-    description: "Contentment is a calm, settled feeling — the sense that right now, things are okay. It isn't loud like joy. It's quieter, like sitting somewhere warm.",
+    description: "Contentment is a settled, satisfied feeling — the sense that right now, things are okay and you have enough. It isn't loud or bubbly. It's quieter, like sitting somewhere warm.",
     deeper: "Contentment often comes when you stop chasing for a moment and notice what's already here. It's a sign that some of your needs are being met — and that's worth honoring.",
     need: "Nothing urgent. Just permission to enjoy this without waiting for something to go wrong.",
     question: "What is helping you feel okay today? How could you make a little more room for it?"
+  },
+  // ── New emotions added in v2.1 ──
+  joy: {
+    label: "Happiness",
+    accent: "#f4c430",
+    description: "Happiness is that light, warm, good feeling — when something makes you smile, or the day just feels nice. It can be big and bubbly or small and quiet.",
+    deeper: "Happy moments deserve attention too, not just the hard ones. They show you what fills you up — the people, places, and little things that make life feel good.",
+    need: "To soak it in. You don't have to earn it or explain it. Good feelings are allowed to just be good.",
+    question: "What's making you happy right now? What's one tiny way to have a little more of it this week?"
+  },
+  calm: {
+    label: "Calm",
+    accent: "#7fb8e8",
+    description: "Calm is when your mind and body slow down a bit — nothing is pulling at you too hard, and you can just breathe. Chill, easy, unhurried.",
+    deeper: "Feeling calm usually means your body feels safe enough to rest. It isn't boring or \"nothing\" — it's your nervous system getting a well-deserved break.",
+    need: "Not much! Maybe just to notice it, and let yourself stay here a little longer without rushing to the next thing.",
+    question: "What helped you feel this calm today? How could you find your way back here on a harder day?"
+  },
+  connected: {
+    label: "Connection",
+    accent: "#ef7b7b",
+    description: "Connection is the cozy feeling of being close to someone — loved, cared about, or just really comfortable around them. Like you belong.",
+    deeper: "Feeling connected means someone sees you, and you see them back. It's one of the things that helps people feel steady, and it's worth noticing when you have it.",
+    need: "To enjoy it — and maybe let the people who make you feel this way know that they matter to you.",
+    question: "Who made you feel cared about recently? What did they do, and how could you do that for someone else?"
+  },
+  playful: {
+    label: "Playfulness",
+    accent: "#00b4d8",
+    description: "Playfulness is the silly, fun, lighthearted side of you — laughing with friends, being goofy, doing something just because it's fun.",
+    deeper: "Play isn't only for little kids. Having fun is how you recharge, connect with people, and remember that life isn't all homework and pressure.",
+    need: "More of it, honestly. Room for fun without feeling like you have to be \"productive\" first.",
+    question: "When did you last laugh really hard? What were you doing, and who were you with?"
+  },
+  rundown: {
+    label: "Run-down",
+    accent: "#8aa36b",
+    description: "Feeling run-down is when your body is asking for care — maybe you're sick, sore, didn't sleep, or just feel off. Your body and your feelings are connected, so this can make everything else feel heavier too.",
+    deeper: "Sometimes what feels like a bad mood is really your body running low. Being tired, hungry, or unwell can make worries louder and patience shorter. That's not you being dramatic — it's just how bodies work.",
+    need: "Rest, water, and something to eat. Go easy on yourself today. If you're feeling sick or in pain and it keeps going, tell a trusted adult or see a doctor — you deserve to feel better.",
+    question: "What is your body asking for right now? What's one small thing you could do to take care of it?"
+  },
+  boredom: {
+    label: "Boredom",
+    accent: "#b0a8c9",
+    description: "Boredom is that \"meh\" feeling when nothing seems interesting and the day kind of drags. It can feel restless and flat at the same time.",
+    deeper: "Boredom is often your brain asking for something new — a little challenge, a change of scenery, or something that actually feels meaningful to you.",
+    need: "A small spark. Try something different, even something tiny — a walk, a new song, a random little project.",
+    question: "If you could do anything for the next hour, what would actually sound fun?"
   }
 };
 
 // ──────────────────────────────────────────────
-//  5. QUESTION STEPS — text + color theme for each step
+//  6. QUESTION STEPS — text + color theme for each step
 //  theme options: "lavender", "pink", "mint", "peach"
 // ──────────────────────────────────────────────
 const QUESTIONS = [
@@ -546,7 +621,7 @@ const QUESTIONS = [
 ];
 
 // ──────────────────────────────────────────────
-//  6. WEATHER WEIGHTS — a gentle nudge, smaller than one checkbox (1 point).
+//  7. WEATHER WEIGHTS — a gentle nudge, smaller than one checkbox (1 point).
 //  Example: choosing "Sunny" adds 0.75 to contentment and 0.5 to hope.
 // ──────────────────────────────────────────────
 const WEATHER_WEIGHTS = {
@@ -558,9 +633,10 @@ const WEATHER_WEIGHTS = {
 };
 
 // ──────────────────────────────────────────────
-//  7. SAFETY
-//  If any SAFETY.triggerOptions is selected, OR the journal text contains
-//  any SAFETY.triggerPhrases (not case-sensitive), a warm support card is
+//  8. SAFETY
+//  If any SAFETY.triggerOptions is selected, OR the journal text or any
+//  "Something else?" box contains any SAFETY.triggerPhrases (not
+//  case-sensitive), a warm support card is
 //  shown at the top of the results. The same resources appear on the
 //  "Need help now?" page (#/help).
 //  Please double-check these numbers are still correct before publishing.
@@ -589,5 +665,5 @@ const SAFETY = {
 
 // Lets the automated tests read this file. Browsers ignore this.
 if (typeof module !== "undefined" && module.exports) {
-  module.exports = { WEATHER, Q1, Q2, Q3, Q4, EMOTION_MAP, PROFILES, QUESTIONS, WEATHER_WEIGHTS, SAFETY };
+  module.exports = { WEATHER, Q1, Q2, Q3, Q4, EMOTION_MAP, KEYWORDS, KEYWORD_NEGATORS, PROFILES, QUESTIONS, WEATHER_WEIGHTS, SAFETY };
 }

@@ -1,5 +1,5 @@
 /* ═══════════════════════════════════════════════════════════════════
-   FEELING COMPASS 2.0 — STYLES
+   FEELING COMPASS 2.1 — STYLES
    Colors live in the :root block below (light) and the dark blocks after it.
    ═══════════════════════════════════════════════════════════════════ */
 
@@ -390,6 +390,22 @@ fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
 .visually-hidden-input:focus-visible + .choice-card { outline: 3px solid var(--focus); outline-offset: 2px; }
 .choice:active .choice-card { transform: scale(.985); }
 .selected-count { margin-top: 14px; }
+
+/* "Something else?" write-in (v2.1) */
+.other-wrap { margin-top: 18px; }
+.other-label { display: block; font-size: .92rem; font-weight: 600; color: var(--q-deep); margin-bottom: 6px; }
+.other-optional { font-weight: 400; color: var(--text-light); }
+.other-input {
+  width: 100%; max-width: 100%; font: inherit; font-size: 1rem; color: var(--text);
+  background: var(--surface-2); border: 1.5px dashed var(--q-border); border-radius: var(--radius-sm);
+  padding: 12px 14px;
+}
+.other-input::placeholder { color: var(--text-light); font-style: italic; }
+.other-input:focus { outline: none; border-style: solid; border-color: var(--q-deep); box-shadow: 0 0 0 4px var(--q-tint); }
+.shared-other { list-style: none; padding: 0; margin: 8px 0 12px; display: grid; gap: 8px; }
+.shared-other li { background: var(--surface-2); border-radius: var(--radius-sm); padding: 10px 14px; overflow-wrap: anywhere; }
+.shared-other-q { display: block; font-size: .75rem; letter-spacing: .06em; text-transform: uppercase; color: var(--text-light); font-weight: 600; margin-bottom: 2px; }
+.shared-other-text { font-family: var(--serif); font-size: 1.12rem; color: var(--text); }
 
 .weather-grid { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(118px, 1fr)); }
 .weather .choice-card { flex-direction: column; text-align: center; gap: 4px; padding: 18px 10px; }

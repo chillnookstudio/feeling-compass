@@ -1,12 +1,16 @@
-# Feeling Compass 2.0
+# Feeling Compass 2.1
 
-A gentle, private emotional check-in and journal that runs entirely in your web browser.
+A cute, private emotional check-in and journal that runs entirely in your web browser.
 
-You pick your "inner weather," tap what feels true about what happened, how you're reacting, what you're doing, and what you wish could happen, and you can write in your own words if you want. Feeling Compass then shows the emotions that might be underneath, why they make sense, what you may need, and a question to sit with. You can read it as cards or as a letter to yourself, try a box-breathing exercise, and save entries to a private journal with a mood history strip.
+**🧭 Try it: https://oliviainaloha11-dev.github.io/feeling-compass/**
+
+Made by Olivia.
+
+You pick your "inner weather," tap what feels true about what happened, how you're reacting, what you're doing, and what you wish could happen, and you can write in your own words if you want (there's a little "Something else?" box under every question for when nothing fits). Feeling Compass then shows the emotions that might be underneath, why they make sense, what you may need, and a question to sit with. You can read it as cards or as a letter to yourself, try a box-breathing exercise, and save entries to a private journal with a mood history strip.
 
 - **No accounts, no servers, no tracking.** Saved entries stay in your browser on your device.
 - **Free to host.** It's plain HTML, CSS, and JavaScript, so it runs on GitHub Pages at no cost.
-- **Not a diagnosis.** It uses simple, honest scoring: each option you tap adds points to a few emotions. It is not AI.
+- **Not a diagnosis.** It uses simple, honest scoring: each option you tap adds points to a few emotions, and simple words typed in a "Something else?" box (like "tired" or "happy") add a point too. It is not AI.
 
 ---
 
@@ -38,17 +42,19 @@ You pick your "inner weather," tap what feels true about what happened, how you'
 Open `js/data.js` in any text editor (TextEdit in plain-text mode, Notepad, or VS Code, which is free). The file is split into numbered sections:
 
 1. **WEATHER**: the five "inner weather" choices.
-2. **Q1 – Q4**: the checkbox options for each question. New v2 options are marked `Added in v2`.
+2. **Q1 – Q4**: the checkbox options for each question. The order is on purpose: happy, in-between, body, and hard options are mixed together, each list starts with a good feeling, and there are never more than 2 hard options in a row. Keep that mix if you add options (there are no "Added in" markers anymore, since the lists are mixed).
 3. **EMOTION_MAP**: which emotions each option points to. Every option in Q1–Q4 needs a matching line here, spelled **exactly** the same.
-4. **PROFILES**: the writing for each emotion: `label`, `accent` (a color), `description`, `deeper`, `need`, `question`.
-5. **QUESTIONS**: the title, hint, and color theme for each question screen.
-6. **WEATHER_WEIGHTS**: how much the weather nudges the results.
-7. **SAFETY**: the crisis resources, plus the words that make the support card appear.
+4. **KEYWORDS**: simple words that count when someone types in a "Something else?" box, and the emotion each one points to (for example `"tired": "rundown"`). Add `*` to the end to match the start of a word (`"excit*"` matches excited and exciting). Each box adds at most 3 points, and a word right after "not" or "don't" is skipped. The big journal box is **not** scored with these.
+5. **PROFILES**: the writing for each emotion: `label`, `accent` (a color), `description`, `deeper`, `need`, `question`. The v2.1 ones (Happiness, Calm, Connection, Playfulness, Run-down, Boredom) are at the bottom.
+6. **QUESTIONS**: the title, hint, and color theme for each question screen.
+7. **WEATHER_WEIGHTS**: how much the weather nudges the results.
+8. **SAFETY**: the crisis resources, plus the words that make the support card appear. These words are checked in the journal box **and** in every "Something else?" box.
 
 **Rules so nothing breaks:**
 - Keep every quote `"`, comma `,`, and bracket `[ ] { }` where it is.
 - To use an apostrophe inside text, use the same kind as the rest of the file (`'`).
 - If you add an option to Q1–Q4, add the same text to EMOTION_MAP.
+- If you add a keyword, use one word with no spaces, and point it to an emotion that exists in PROFILES.
 - If you add a new emotion, copy a whole profile block in PROFILES, rename it, and fill in all six fields.
 - After any edit, open `index.html` and do a full test check-in.
 
@@ -56,58 +62,36 @@ To change colors, edit the `:root` block at the top of `css/styles.css` (light m
 
 ---
 
-## Publish it free on GitHub Pages (using only the website)
+## How it's published
 
-You don't need to install anything or use the command line.
+Feeling Compass is hosted free on **GitHub Pages** from this repository (branch `main`, root folder). It went live on **November 28, 2026** at:
 
-### 1. Make a GitHub account
-- Go to **https://github.com** and click **Sign up**.
-- Note: **you must be at least 13 years old** to have a GitHub account (that's GitHub's rule).
-- Choose your username carefully. It becomes part of your site address. Avoid using your full real name if you want to stay more private.
+**https://oliviainaloha11-dev.github.io/feeling-compass/**
 
-### 2. Create a new repository
-- After signing in, click the **+** in the top-right corner, then **New repository**.
-- **Repository name:** `feeling-compass`
-- Choose **Public**. Free GitHub Pages needs a public repository.
-- Leave the other options as they are, then click **Create repository**.
+There's no custom domain, and none is needed.
 
-### 3. Upload the files
-- On your new repository's page, click the link **uploading an existing file**. You can also click **Add file → Upload files**.
-- Open the `v2` folder on your computer and select **everything inside it**: `index.html`, `favicon.svg`, `README.md`, and the `css` and `js` folders.
-- Drag them all into the upload box in your browser.
-  - Upload the **contents** of `v2`, not the `v2` folder itself. `index.html` must sit at the top level of the repository, not inside a folder.
-  - Make sure the `css` and `js` folders came through. After uploading you should see `css/styles.css`, `js/data.js` and `js/app.js` in the repository. If the folders are missing, drag the folders in again. Chrome and Edge handle dragging folders best.
-- Scroll down and click **Commit changes**.
-
-### 4. Turn on GitHub Pages
-- In your repository, click **Settings** (top tab).
-- In the left sidebar, click **Pages**.
-- Under **Build and deployment → Source**, choose **Deploy from a branch**.
-- Under **Branch**, choose **main** and **/ (root)**, then click **Save**.
-
-### 5. Wait a minute, then visit your site
-- After about 1–2 minutes, refresh the Pages settings screen. It will show your link.
-- Your site will be at: **https://USERNAME.github.io/feeling-compass/** (replace `USERNAME` with your GitHub username).
-- If you see a 404 page, wait another minute and refresh. Also check that `index.html` is at the top level of the repo.
-
-### Updating your site later
-- Edit the file on your computer and test it by double-clicking `index.html`.
-- In your repository, go into the right folder (for example click `js`), then click **Add file → Upload files** and drag in the changed file. It replaces the old one with the same name.
-- Click **Commit changes**. The live site updates in a minute or two. If you don't see the change, hard-refresh with Cmd/Ctrl+Shift+R.
+### Updating the site
+- **The easy way:** ask Claude in any chat on this Mac to make the change. It edits the files, checks them, asks you, then pushes them to GitHub with the `gh` tool (at `~/.local/bin/gh`, already logged in).
+- **By hand:** in this repository, open the right folder (for example `js`), click **Add file → Upload files**, drag in the changed file, and click **Commit changes**.
+- Either way, the live site updates in a minute or two. If you don't see the change, hard-refresh with Cmd/Ctrl+Shift+R.
 
 ---
 
-## Before you publish: checklist
+## Launch checklist
 
-- [ ] Open the **About** page and replace **`[Write your story here — why you made this]`** with your own words.
-- [ ] Replace **`[your name]`** in the About credits. A first name or nickname is fine. You don't have to use your full name.
-- [ ] Double-check the crisis resources in `js/data.js` (section 7). Make sure 988 and Crisis Text Line (text HOME to 741741) are still correct, and that findahelpline.com still works.
-- [ ] Do a full check-in yourself: pick a weather, choose options, write something, and look at the results, letter view, breathing exercise, Save, Copy, and Download.
-- [ ] Test the safety card: choose "Like I want to disappear" and confirm the support card appears at the top of the results.
-- [ ] Open My Journal: check the mood strip, expand an entry, try Delete and Export.
-- [ ] **Test on your phone** (open your GitHub Pages link). Check light and dark mode.
-- [ ] **Don't put personal info** in the site: no phone number, address, school name, or private stories about other people.
-- [ ] Remember that the GitHub repository is public. Anyone can see the code and files you upload. Your saved journal entries are not uploaded. They only live in each visitor's own browser.
+- [x] About story written and credited to Olivia
+- [x] Crisis resources checked (988, Crisis Text Line: text HOME to 741741, findahelpline.com)
+- [x] Full check-in, safety card, and journal tested (in Chrome on a computer)
+- [x] Published on GitHub Pages
+- [ ] **Test on your phone:** do a full check-in at the live link, in light and dark mode
+- [ ] Re-check the crisis resources every few months
+- [ ] Keep personal info off the site: no phone number, address, school name, or private stories about other people. This repository is public. Visitors' journal entries are never uploaded; they only live in each visitor's own browser.
+
+### Ideas for later
+- A cuter, more playful makeover of the wording and look
+- A link to Olivia's other site, exhale
+- A preview image for when the link is shared
+- Ask friends what they would type in a "Something else?" box, and add those everyday words to KEYWORDS (visitors' typing is never sent anywhere, so this has to be asked in person)
 
 ---
 

@@ -1,5 +1,5 @@
 /* ═══════════════════════════════════════════════════════════════════
-   FEELING COMPASS 2.0 — APP LOGIC  (js/app.js)
+   FEELING COMPASS 2.1 — APP LOGIC  (js/app.js)
    You usually don't need to edit this file. Words live in js/data.js.
    Sections:
      A. Helpers (escaping, safe storage)
@@ -78,9 +78,39 @@
   }
 
   // ───────────────────────── B. SCORING + SAFETY ────────────────────────────
+  // Words typed in a "Something else?" box → emotion keys (from KEYWORDS).
+  // Whole words or stems ("excit*"), case-insensitive, each keyword counted
+  // once per box, skipped right after "not"/"don't"/etc., max 3 per box.
+  const KEYWORD_CAP = 3;
+  function keywordEmotions(text) {
+    const words = normalizeText(text).match(/[a-z']+/g) || [];
+    const kw = (typeof KEYWORDS !== "undefined" && KEYWORDS) || {};
+    const negators = (typeof KEYWORD_NEGATORS !== "undefined" && KEYWORD_NEGATORS) || [];
+    const keys = Object.keys(kw);
+    const used = {};
+    const out = [];
+    for (let i = 0; i < words.length && out.length < KEYWORD_CAP; i++) {
+      const w = words[i];
+      if (i > 0 && negators.indexOf(words[i - 1]) !== -1) continue;
+      for (let k = 0; k < keys.length; k++) {
+        const key = keys[k];
+        const stem = key.charAt(key.length - 1) === "*";
+        const base = stem ? key.slice(0, -1) : key;
+        const hit = stem ? w.indexOf(base) === 0 : w === base;
+        if (hit && !used[key]) {
+          used[key] = true;
+          if (PROFILES[kw[key]]) out.push(kw[key]);
+          break;
+        }
+      }
+    }
+    return out;
+  }
+
   // Simple, honest scoring: each selected option adds 1 point to each emotion
-  // it maps to. The weather adds a small nudge. Top 4 emotions are returned.
-  function scoreEmotions(selectedOptions, weatherScore) {
+  // it maps to. Each keyword found in a "Something else?" box adds 1 point
+  // (max 3 per box). The weather adds a small nudge. Top 4 emotions are returned.
+  function scoreEmotions(selectedOptions, weatherScore, writeIns) {
     const scores = {};
     const order = []; // remember first-seen order to break ties consistently
     function add(emotion, points) {
@@ -90,6 +120,9 @@
     }
     (selectedOptions || []).forEach(function (opt) {
       (EMOTION_MAP[opt] || []).forEach(function (e) { add(e, 1); });
+    });
+    (writeIns || []).forEach(function (t) {
+      keywordEmotions(t).forEach(function (e) { add(e, 1); });
     });
     const weights = WEATHER_WEIGHTS[weatherScore];
     if (weights) Object.keys(weights).forEach(function (e) { add(e, weights[e]); });
@@ -128,7 +161,7 @@
 
   // For the automated tests (Node). Browsers skip this.
   if (typeof module !== "undefined" && module.exports) {
-    module.exports = { scoreEmotions: scoreEmotions, needsSafetyCard: needsSafetyCard, esc: esc };
+    module.exports = { scoreEmotions: scoreEmotions, keywordEmotions: keywordEmotions, needsSafetyCard: needsSafetyCard, esc: esc };
   }
   if (typeof document === "undefined") return; // not in a browser — stop here
 
@@ -291,12 +324,13 @@
         '<p>— Olivia</p>' +
         '<h2>How the emotion matching works</h2>' +
         '<p>Honestly? It\'s simple. Every option you can tap is linked to a few emotions. Each option you choose adds one point to those emotions, and your "inner weather" adds a small nudge. The emotions with the most points are shown as your results.</p>' +
-        '<p>That\'s it. It is <strong>not</strong> artificial intelligence, it doesn\'t read or analyze the meaning of what you write (it only checks your writing for a few words that suggest you might need support right now), and it is <strong>not</strong> a diagnosis. The results are possibilities — you know yourself best.</p>' +
+        '<p>If you type in one of the little "Something else?" boxes, it looks for simple words from a short list (like "tired," "happy," or "worried"). Each word it finds adds one point to a matching emotion, up to 3 points per box. It skips a word that comes right after "not" or "don\'t," but it doesn\'t understand whole sentences, so it can miss things or guess wrong.</p>' +
+        '<p>That\'s it. It is <strong>not</strong> artificial intelligence, and it is <strong>not</strong> a diagnosis. Your longer journal writing isn\'t scored at all — it, and the little boxes, are only checked for a few words that suggest you might need support right now. The results are possibilities — you know yourself best.</p>' +
         '<p>All of the writing — the questions, the emotions, the reflections — was written and reviewed by a person, not generated on the spot.</p>' +
         '<h2>What it isn\'t</h2>' +
         '<p>Feeling Compass is not therapy and not a substitute for professional care. If you\'re struggling, please talk to someone you trust or <a href="#/help">reach out for support</a>.</p>' +
         '<h2>Credits</h2>' +
-        '<p>Made by Olivia. Version 2.0.</p>' +
+        '<p>Made by Olivia. Version 2.1.</p>' +
         '<p class="muted small">Fonts: Cormorant Garamond and Inter, via Google Fonts.</p>' +
       '</section>';
   }
@@ -328,11 +362,18 @@
   let lastResult = null;
 
   function resetCheckIn() {
-    checkIn = { step: 0, weather: null, answers: { q1: [], q2: [], q3: [], q4: [] }, text: "" };
+    checkIn = { step: 0, weather: null, answers: { q1: [], q2: [], q3: [], q4: [] }, other: { q1: "", q2: "", q3: "", q4: "" }, text: "" };
   }
 
   function allSelected() {
     return [].concat(checkIn.answers.q1, checkIn.answers.q2, checkIn.answers.q3, checkIn.answers.q4);
+  }
+
+  // The "Something else?" write-ins that aren't empty, in question order.
+  function allWriteIns() {
+    return QUESTIONS.map(function (q) {
+      return { id: q.id, title: q.title, text: String(checkIn.other[q.id] || "").trim() };
+    }).filter(function (o) { return o.text; });
   }
 
   function renderCheckIn() {
@@ -389,6 +430,11 @@
             '<input class="visually-hidden-input" type="checkbox" id="' + id + '" value="' + esc(opt) + '"' + (chosen.indexOf(opt) !== -1 ? " checked" : "") + ">" +
             '<span class="choice-card"><span class="option-dot" aria-hidden="true"></span><span>' + esc(opt) + "</span></span></label>";
         }).join("") + "</fieldset>" +
+        '<div class="other-wrap">' +
+          '<label class="other-label" for="' + q.id + '-other">Something else? Write it here <span class="other-optional">(optional)</span></label>' +
+          '<input type="text" class="other-input" id="' + q.id + '-other" maxlength="200" autocomplete="off" enterkeyhint="next"' +
+            ' placeholder="Type it in your own words" value="' + esc(checkIn.other[q.id]) + '">' +
+        "</div>" +
         '<p class="selected-count muted small" aria-live="polite"></p>';
     } else {
       theme = "journal";
@@ -417,6 +463,14 @@
     form.querySelector('[data-nav="skip"]').addEventListener("click", skipStep);
     const ta = document.getElementById("journal-text");
     if (ta) ta.addEventListener("input", function () { checkIn.text = ta.value; });
+    const other = form.querySelector(".other-input");
+    if (other) other.addEventListener("input", function () {
+      const id = QUESTIONS[s - 1].id;
+      const hadText = String(checkIn.other[id] || "").trim() !== "";
+      checkIn.other[id] = other.value;
+      // Only refresh the count when it actually changes, so screen readers aren't spammed.
+      if (hadText !== (other.value.trim() !== "")) updateSelectedCount();
+    });
   }
 
   function onStepChange() { saveStep(); updateSelectedCount(); }
@@ -426,7 +480,9 @@
     if (!el) return;
     const q = QUESTIONS[checkIn.step - 1];
     const n = checkIn.answers[q.id].length;
-    el.textContent = n === 0 ? "Nothing selected yet — that's okay." : n + " selected";
+    const wrote = String(checkIn.other[q.id] || "").trim() !== "";
+    if (n === 0) el.textContent = wrote ? "Nothing selected — your own words count too." : "Nothing selected yet — that's okay.";
+    else el.textContent = n + " selected" + (wrote ? " + your own words" : "");
   }
 
   function saveStep() {
@@ -440,6 +496,8 @@
       const q = QUESTIONS[s - 1];
       checkIn.answers[q.id] = Array.prototype.map.call(
         form.querySelectorAll('input[type="checkbox"]:checked'), function (c) { return c.value; });
+      const other = form.querySelector(".other-input");
+      if (other) checkIn.other[q.id] = other.value;
     } else {
       const ta = document.getElementById("journal-text");
       if (ta) checkIn.text = ta.value;
@@ -450,7 +508,7 @@
     // Skipping clears this step's answers, then moves on.
     const s = checkIn.step;
     if (s === 0) checkIn.weather = null;
-    else if (s <= 4) checkIn.answers[QUESTIONS[s - 1].id] = [];
+    else if (s <= 4) { checkIn.answers[QUESTIONS[s - 1].id] = []; checkIn.other[QUESTIONS[s - 1].id] = ""; }
     else checkIn.text = "";
     nextStep();
   }
@@ -471,15 +529,19 @@
 
   function finishCheckIn() {
     const selected = allSelected();
-    const safety = needsSafetyCard(selected, checkIn.text);
+    const writeIns = allWriteIns();
+    const writeInTexts = writeIns.map(function (o) { return o.text; });
+    // The safety words are checked in the journal AND in every "Something else?" box.
+    const safety = needsSafetyCard(selected, [checkIn.text].concat(writeInTexts).join("\n|\n"));
     // If the safety card shows, don't let a sunny weather add cheerful emotions on top of it.
-    const emotions = scoreEmotions(selected, safety ? null : checkIn.weather);
+    const emotions = scoreEmotions(selected, safety ? null : checkIn.weather, writeInTexts);
     const primary = PROFILES[emotions[0]];
     lastResult = {
       date: new Date().toISOString(),
       weather: checkIn.weather,
       selected: selected,
       emotions: emotions,
+      other: writeIns,
       text: checkIn.text.trim(),
       question: primary.question,
       safety: safety,
@@ -513,6 +575,7 @@
     let opening = "Today I stopped to check in with myself.";
     if (w) opening += " The weather inside felt " + w.label.toLowerCase() + ".";
     lines.push(opening);
+    if (r.other && r.other.length) lines.push("In my own words, I said:\n" + r.other.map(function (o) { return "“" + o.text + "”"; }).join("\n"));
     if (r.text) lines.push("Here's what I wrote:\n“" + r.text + "”");
     lines.push("I think I might be feeling " + listJoin(names) + ". And that makes sense. " + ps.slice(0, 2).map(function (p) { return p.description; }).join(" "));
     lines.push("Underneath it all, there might be " + primary.label.toLowerCase() + ". " + primary.deeper);
@@ -531,6 +594,11 @@
     out.push(formatDate(r.date));
     if (w) out.push("Inner weather: " + w.label);
     out.push("");
+    if (r.other && r.other.length) {
+      out.push("IN YOUR OWN WORDS");
+      r.other.forEach(function (o) { out.push("- " + o.title + " " + o.text); });
+      out.push("");
+    }
     if (r.text) { out.push("WHAT YOU SHARED"); out.push(r.text); out.push(""); }
     out.push("YOU MIGHT BE FEELING");
     out.push(ps.map(function (p) { return p.label; }).join(", "));
@@ -559,6 +627,13 @@
     return out.join("\n");
   }
 
+  // "Something else?" answers, shown with the question they belong to.
+  function writeInsHtml(list) {
+    return '<ul class="shared-other">' + list.map(function (o) {
+      return '<li><span class="shared-other-q">' + esc(o.title) + '</span> <span class="shared-other-text">“' + esc(o.text) + "”</span></li>";
+    }).join("") + "</ul>";
+  }
+
   function safetyCardHtml(extraClass) {
     return '<section class="safety-card r-card ' + (extraClass || "") + '" aria-labelledby="safety-title">' +
       '<p class="r-label">Before anything else</p>' +
@@ -585,8 +660,9 @@
 
     const sharedBits = [];
     if (w) sharedBits.push('<p class="shared-weather"><span aria-hidden="true">' + esc(w.icon) + "</span> Inner weather: <strong>" + esc(w.label) + "</strong></p>");
+    if (r.other && r.other.length) sharedBits.push(writeInsHtml(r.other));
     if (r.text) sharedBits.push('<p class="journal-summary-text">' + escMultiline(r.text) + "</p>");
-    else if (!w) sharedBits.push('<p class="muted">You didn\'t write anything this time — that\'s completely okay.</p>');
+    else if (!w && !(r.other && r.other.length)) sharedBits.push('<p class="muted">You didn\'t write anything this time — that\'s completely okay.</p>');
 
     const cardsView =
       '<div id="view-cards">' +
@@ -784,6 +860,7 @@
       date: r.date,
       weather: r.weather,
       emotions: r.emotions.slice(),
+      other: (r.other || []).map(function (o) { return { id: o.id, title: o.title, text: o.text }; }),
       text: r.text,
       question: r.question,
       safety: !!r.safety
@@ -833,16 +910,24 @@
       '<figcaption class="muted small">' + esc(summary) + " Higher means sunnier.</figcaption></figure>";
   }
 
+  // Old (v2.0) entries have no write-ins; ignore anything that isn't shaped right.
+  function cleanWriteIns(list) {
+    return Array.isArray(list) ? list.filter(function (o) {
+      return o && typeof o.text === "string" && o.text.trim() && typeof o.title === "string";
+    }) : [];
+  }
+
   function entryToText(e) {
     const w = weatherFor(e.weather);
     const labels = profileList(e.emotions || []).map(function (p) { return p.label; });
     return [
       formatDate(e.date),
       "Inner weather: " + (w ? w.label : "skipped"),
-      "Feelings: " + (labels.join(", ") || "—"),
-      "Journal: " + (e.text || "(nothing written)"),
-      "Question to sit with: " + (e.question || "")
-    ].join("\n");
+      "Feelings: " + (labels.join(", ") || "—")
+    ].concat(
+      cleanWriteIns(e.other).map(function (o) { return "In my own words (" + o.title + ") " + o.text; }),
+      ["Journal: " + (e.text || "(nothing written)"), "Question to sit with: " + (e.question || "")]
+    ).join("\n");
   }
 
   function renderJournal() {
@@ -876,6 +961,7 @@
             "</summary>" +
             '<div class="entry-body">' +
               '<ul class="emotion-pills">' + pills + "</ul>" +
+              (cleanWriteIns(e.other).length ? writeInsHtml(cleanWriteIns(e.other)) : "") +
               (e.text ? '<p class="journal-summary-text">' + escMultiline(e.text) + "</p>" : '<p class="muted">No journal text for this check-in.</p>') +
               (e.question ? '<p class="entry-question"><span class="r-label">Question to sit with</span>“' + esc(e.question) + "”</p>" : "") +
               (e.safety ? '<p class="small"><a href="#/help">Support resources, if you need them</a></p>' : "") +
