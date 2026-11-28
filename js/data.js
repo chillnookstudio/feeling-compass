@@ -745,7 +745,21 @@ const SAFETY = {
     "don't want to live", "dont want to live",
     "no reason to live", "better off without me", "better off dead",
     "kms", "unalive", "unalive myself", "unaliving", "unaliving myself",
-    "end my life", "take my life"
+    "end my life", "take my life",
+    "want to disappear", "wanna disappear", "wish i was dead", "wish i were dead",
+    "wish i wasn't alive", "wish i wasnt alive"
+  ],
+  // GENTLE CHECK — words that are often a joke ("I'm dead 😂") but could be serious.
+  // These don't jump to the Need help page. The reflection shows as usual, with a
+  // soft "you don't have to carry this alone" banner and a Need help button on top.
+  gentleTitle: "You don't have to carry this alone.",
+  gentleIntro: "Some of your words sounded heavy. Maybe you meant it as a joke, and that's okay. But if any part of it is real, there are people who want to help.",
+  gentlePhrases: [
+    "dead", "dying", "kill me", "killing me",
+    "i give up", "giving up", "can't do this anymore", "cant do this anymore",
+    "can't anymore", "cant anymore", "hate my life", "hate myself",
+    "what's the point", "whats the point", "no point anymore",
+    "nobody cares", "no one cares", "done with everything", "done with life"
   ]
 };
 

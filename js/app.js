@@ -210,17 +210,27 @@
       return SAFETY.triggerOptions.indexOf(o) !== -1;
     });
     if (picked) return true;
-    const text = normalizeText(journalText);
+    return phraseFound(SAFETY.triggerPhrases, journalText);
+  }
+
+  // True if any phrase appears as whole words in the text.
+  function phraseFound(phrases, rawText) {
+    const text = normalizeText(rawText);
     if (!text) return false;
-    return SAFETY.triggerPhrases.some(function (phrase) {
+    return phrases.some(function (phrase) {
       const re = new RegExp("(^|[^a-z])" + escapeRegExp(normalizeText(phrase)) + "($|[^a-z])");
       return re.test(text);
     });
   }
 
+  // Softer check for words that are often jokes ("I'm dead") but could be serious.
+  function needsGentleCheck(text) {
+    return phraseFound(SAFETY.gentlePhrases || [], text);
+  }
+
   // For the automated tests (Node). Browsers skip this.
   if (typeof module !== "undefined" && module.exports) {
-    module.exports = { scoreEmotions: scoreEmotions, scoreDetail: scoreDetail, keywordMatches: keywordMatches, keywordEmotions: keywordEmotions, needsSafetyCard: needsSafetyCard, esc: esc };
+    module.exports = { scoreEmotions: scoreEmotions, scoreDetail: scoreDetail, keywordMatches: keywordMatches, keywordEmotions: keywordEmotions, needsSafetyCard: needsSafetyCard, needsGentleCheck: needsGentleCheck, esc: esc };
   }
   if (typeof document === "undefined") return; // not in a browser — stop here
 
@@ -603,7 +613,9 @@
     const writeIns = allWriteIns();
     const writeInTexts = writeIns.map(function (o) { return o.text; });
     // The safety words are checked in the journal AND in every "Something else?" box.
-    const safety = needsSafetyCard(selected, [checkIn.text].concat(writeInTexts).join("\n|\n"));
+    const allText = [checkIn.text].concat(writeInTexts).join("\n|\n");
+    const safety = needsSafetyCard(selected, allText);
+    const gentle = !safety && needsGentleCheck(allText);
     // If the safety card shows, don't let a sunny weather add cheerful emotions on top of it.
     const detail = scoreDetail(selected, safety ? null : checkIn.weather, writeInTexts);
     const emotions = detail.emotions;
@@ -620,6 +632,7 @@
       text: checkIn.text.trim(),
       question: primary.question,
       safety: safety,
+      gentle: gentle,
       saved: false
     };
     checkIn = null; // the next visit to "Check in" starts fresh
@@ -696,7 +709,7 @@
     out.push("");
     out.push("LETTER TO MYSELF");
     out.push(letterText(r).join("\n\n"));
-    if (r.safety) {
+    if (r.safety || r.gentle) {
       out.push("");
       out.push("SUPPORT");
       SAFETY.resources.forEach(function (res) { out.push("- " + res.name + ": " + res.detail); });
@@ -722,6 +735,14 @@
     return '<li class="emotion-pill' + (small ? " small" : "") + (typed ? " from-words" : "") + '" style="--accent:' + esc(p.accent) + '">' +
       '<span class="pill-dot" aria-hidden="true"></span>' + esc(p.label) +
       (typed ? '<span class="pill-tag">from your words</span>' : "") + "</li>";
+  }
+
+  function gentleCardHtml(extraClass) {
+    return '<section class="gentle-card r-card ' + (extraClass || "") + '" aria-labelledby="gentle-title">' +
+      '<h2 id="gentle-title" class="gentle-title">' + esc(SAFETY.gentleTitle) + "</h2>" +
+      '<p class="r-body">' + esc(SAFETY.gentleIntro) + "</p>" +
+      '<a class="btn btn-soft" href="#/help">Need help? See who you can talk to</a>' +
+      "</section>";
   }
 
   function safetyCardHtml(extraClass) {
@@ -776,6 +797,7 @@
     main.innerHTML =
       '<section class="container narrow results">' +
         (r.safety ? safetyCardHtml("anim-1") : "") +
+        (r.gentle ? gentleCardHtml("anim-1") : "") +
         '<header class="results-header anim-1">' +
           '<h1 class="results-title" data-autofocus>Here\'s what came through.</h1>' +
           '<p class="results-subtitle">Based on what you shared, this is what might be happening inside.</p>' +
@@ -954,7 +976,8 @@
       other: (r.other || []).map(function (o) { return { id: o.id, title: o.title, text: o.text }; }),
       text: r.text,
       question: r.question,
-      safety: !!r.safety
+      safety: !!r.safety,
+      gentle: !!r.gentle
     });
     return saveEntries(list);
   }
@@ -1056,7 +1079,7 @@
               (cleanWriteIns(e.other).length ? writeInsHtml(cleanWriteIns(e.other)) : "") +
               (e.text ? '<p class="journal-summary-text">' + escMultiline(e.text) + "</p>" : '<p class="muted">No journal text for this check-in.</p>') +
               (e.question ? '<p class="entry-question"><span class="r-label">Question to sit with</span>“' + esc(e.question) + "”</p>" : "") +
-              (e.safety ? '<p class="small"><a href="#/help">Support resources, if you need them</a></p>' : "") +
+              (e.safety || e.gentle ? '<p class="small"><a href="#/help">Support resources, if you need them</a></p>' : "") +
               '<button type="button" class="btn btn-ghost btn-sm" data-delete="' + esc(e.id) + '">Delete this entry</button>' +
             "</div>" +
           "</details></li>";

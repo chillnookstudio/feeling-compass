@@ -55,7 +55,7 @@ Open `js/data.js` in any text editor (TextEdit in plain-text mode, Notepad, or V
 5. **PROFILES**: the writing for each emotion: `label`, `accent` (a color), `description`, `deeper`, `need`, `question`. The v2.1 ones (Happiness, Calm, Connection, Playfulness, Run-down, Boredom) are at the bottom.
 6. **QUESTIONS**: the title, hint, and color theme for each question screen.
 7. **WEATHER_WEIGHTS**: how much the weather nudges the results.
-8. **SAFETY**: the crisis resources, plus the words that send someone **straight to the Need help page** (they can still open their reflection from there, and it shows the support card first). These words are checked in the journal box **and** in every "Something else?" box.
+8. **SAFETY**: the crisis resources, plus the words that send someone **straight to the Need help page** (they can still open their reflection from there, and it shows the support card first). A second list, `gentlePhrases`, catches words that are often jokes but could be serious ("I'm dead", "dying", "I give up", "I hate my life"): those still show the reflection, with a soft "You don't have to carry this alone" banner and a Need help button on top. All of these words are checked in the journal box **and** in every "Something else?" box.
 
 **Rules so nothing breaks:**
 - Keep every quote `"`, comma `,`, and bracket `[ ] { }` where it is.
