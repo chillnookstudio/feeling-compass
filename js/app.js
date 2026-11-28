@@ -547,7 +547,7 @@
   }
 
   let rendering = false;
-  function onStepChange() { if (rendering) return; saveStep(); updateSelectedCount(); }
+  function onStepChange() { if (rendering || !checkIn) return; saveStep(); updateSelectedCount(); }
 
   function updateSelectedCount() {
     const el = main.querySelector(".selected-count");
@@ -560,6 +560,7 @@
   }
 
   function saveStep() {
+    if (!checkIn) return; // the check-in already finished (e.g. a late "change" event)
     const s = checkIn.step;
     const form = document.getElementById("step-form");
     if (!form) return;
