@@ -1,5 +1,5 @@
 /* ═══════════════════════════════════════════════════════════════════
-   FEELING COMPASS 2.1 — CONTENT FILE  (js/data.js)
+   FEELING COMPASS 2.2 — CONTENT FILE  (js/data.js)
    ───────────────────────────────────────────────────────────────────
    This is the ONE file to edit if you want to change the words in the
    app. You don't need to touch app.js for content changes.
@@ -8,7 +8,7 @@
      1. WEATHER        — the "inner weather" choices on the first step
      2. Q1 – Q4        — the checkbox options for each question
      3. EMOTION_MAP    — which emotions each option points toward
-     4. KEYWORDS       — simple words in the "Something else?" boxes
+     4. KEYWORDS       — words & phrases for the "Something else?" boxes
      5. PROFILES       — the writing for each emotion
      6. QUESTIONS      — titles, hints and colors for each question step
      7. WEATHER_WEIGHTS— how the weather gently nudges the results
@@ -268,61 +268,145 @@ const EMOTION_MAP = {
 
 // ──────────────────────────────────────────────
 //  4. KEYWORDS — for the small "Something else?" boxes only
-//  If someone types in a "Something else?" box, each word below that
-//  appears in what they typed adds 1 point to its emotion.
-//    • Words match whole words, not case-sensitive ("Sad" = "sad").
+//  If someone types in a "Something else?" box, each word or phrase
+//  below that appears in what they typed adds 1 point to its emotion.
+//    • Not case-sensitive, and apostrophes don't matter
+//      ("can't sleep" also matches "cant sleep" and "Can’t sleep").
+//    • Phrases (more than one word) are checked FIRST. Words used up by a
+//      phrase don't count again ("burnt out" counts once, not as "burnt" + "out").
 //    • A word ending in * matches anything that starts with it
 //      ("excit*" matches excited, exciting, excitement).
-//    • Each box can add at most 3 points, so a long note can't take over.
-//    • A word right after "not", "don't", "never" etc. is skipped
-//      ("not happy" doesn't count as happy).
-//    • The big journal box at the end is NOT scored with these words.
-//  One word per line (no spaces). The emotion must exist in PROFILES.
+//    • Each word/phrase counts once per box, and each box adds at most
+//      3 points, so a long note can't take over.
+//    • A word/phrase is skipped if "not", "don't", "never" etc. comes in
+//      the 2 words before it ("not happy", "don't feel calm").
+//    • The big journal box at the end is NOT scored with these.
+//  To add one: copy a line, change the words on the left (lowercase) and
+//  the emotion on the right (it must be a key in PROFILES, e.g. "joy").
+//  NEVER add self-harm words here — those belong only in SAFETY below.
+//  Left out on purpose: "dead", "dying", "kill" (teen slang like "I'm dead 😂"
+//  means laughing), "lost" alone, "cold" alone, "period" alone, "vibes" alone.
 // ──────────────────────────────────────────────
 const KEYWORDS = {
-  // happy, calm, good stuff
-  "happy": "joy", "happi*": "joy", "glad": "joy", "good": "joy", "great": "joy",
-  "amazing": "joy", "awesome": "joy", "yay": "joy", "smil*": "joy",
-  "calm*": "calm", "chill*": "calm", "relax*": "calm", "peaceful": "calm", "cozy": "calm",
-  "excit*": "excitement", "hyped": "excitement", "pumped": "excitement",
-  "proud": "pride",
-  "grateful": "gratitude", "thankful": "gratitude", "thanks": "gratitude",
-  "hope": "hope", "hopeful": "hope", "hoping": "hope", "hopeless": "helplessness", "helpless": "helplessness",
-  "loved": "connected", "cared": "connected", "hug": "connected", "hugs": "connected", "hugged": "connected",
-  "fun": "playful", "funny": "playful", "laugh*": "playful", "silly": "playful", "goofy": "playful",
-  "relieved": "relief", "relief": "relief",
-  "satisfied": "contentment",
-  // body
-  "sick": "rundown", "ill": "rundown", "sore": "rundown", "hurts": "rundown", "pain": "rundown",
+  // ── happy, good stuff ──
+  "happy": "joy", "happi*": "joy", "glad": "joy", "good": "joy", "great": "joy", "amazing": "joy",
+  "awesome": "joy", "yay": "joy", "smil*": "joy", "cheerful": "joy", "fantastic": "joy",
+  "woohoo": "joy", "good day": "joy", "best day": "joy", "good mood": "joy", "good vibes": "joy",
+  "pretty good": "contentment", "not bad": "contentment", "all good": "contentment",
+  "doing okay": "contentment", "satisfied": "contentment", "settled": "contentment",
+  // ── calm, chill, rested ──
+  "calm*": "calm", "chill*": "calm", "relax*": "calm", "peaceful": "calm", "peace": "calm",
+  "at peace": "calm", "cozy": "calm", "mellow": "calm", "vibing": "calm", "laid back": "calm",
+  "rested": "calm", "well rested": "calm", "recharged": "calm", "slept well": "calm",
+  // ── excited, proud, grateful, hopeful ──
+  "excit*": "excitement", "hyped": "excitement", "pumped": "excitement", "stoked": "excitement",
+  "thrilled": "excitement", "cant wait": "excitement", "looking forward": "excitement",
+  "butterflies": "excitement", "crush": "excitement", "proud": "pride", "pride": "pride",
+  "accomplished": "pride", "aced": "pride", "aced my test": "pride", "aced my exam": "pride", "nailed it": "pride", "killed it": "pride",
+  "slay": "pride", "slayed": "pride", "won": "pride", "passed my test": "pride",
+  "got an a": "pride", "grateful": "gratitude", "thankful": "gratitude", "thanks": "gratitude",
+  "thank you": "gratitude", "appreciat*": "gratitude", "blessed": "gratitude", "hope": "hope",
+  "hopeful": "hope", "hoping": "hope", "optimistic": "hope", "getting better": "hope",
+  "relieved": "relief", "relief": "relief", "phew": "relief", "finally over": "relief",
+  "worked out": "relief",
+  // ── loved, connected, fun ──
+  "loved": "connected", "cared": "connected", "hug": "connected", "hugs": "connected",
+  "hugged": "connected", "supported": "connected", "included": "connected", "belong": "connected",
+  "understood": "connected", "hanging out": "connected", "fun": "playful", "funny": "playful",
+  "laugh*": "playful", "silly": "playful", "goofy": "playful", "lol": "playful", "lmao": "playful",
+  "haha*": "playful", "hehe": "playful", "had fun": "playful", "party": "playful",
+  // ── body: sick, sore, sleep ──
+  "sick": "rundown", "ill": "rundown", "sore": "rundown", "pain": "rundown",
   "headache*": "rundown", "ache*": "rundown", "achy": "rundown", "fever": "rundown",
-  "nause*": "rundown", "cramps": "rundown", "tired": "rundown", "sleepy": "rundown",
-  "exhausted": "exhaustion", "drained": "exhaustion", "burnt": "exhaustion",
-  // hard feelings
-  "sad": "sadness", "sadness": "sadness", "unhappy": "sadness", "cry": "sadness", "crying": "sadness", "cried": "sadness",
-  "tears": "sadness", "upset": "sadness", "miserable": "sadness",
-  "mad": "anger", "angry": "anger", "furious": "anger", "hate": "anger",
-  "annoy*": "frustration", "frustrat*": "frustration", "irritat*": "frustration", "ugh": "frustration",
+  "nause*": "rundown", "cramps": "rundown", "migraine*": "rundown", "flu": "rundown",
+  "have a cold": "rundown", "got a cold": "rundown", "my period": "rundown",
+  "on my period": "rundown", "period cramps": "rundown", "throw up": "rundown",
+  "threw up": "rundown", "vomit*": "rundown", "stomach*": "rundown", "dizzy": "rundown",
+  "sore throat": "rundown", "allerg*": "rundown", "injur*": "rundown",
+  "under the weather": "rundown", "hungry": "rundown", "starving": "rundown", "tired": "rundown",
+  "sleepy": "rundown", "insomnia": "rundown", "cant sleep": "rundown", "didnt sleep": "rundown",
+  "barely slept": "rundown", "up all night": "rundown", "all nighter": "rundown",
+  "head hurts": "rundown", "stomach hurts": "rundown", "back hurts": "rundown",
+  "body hurts": "rundown", "throat hurts": "rundown", "everything hurts": "rundown",
+  "hurt my back": "rundown", "hurt my ankle": "rundown",
+  // ── worn out ──
+  "exhausted": "exhaustion", "drained": "exhaustion", "burnt out": "exhaustion",
+  "burned out": "exhaustion", "burnout": "exhaustion", "worn out": "exhaustion",
+  "no energy": "exhaustion", "running on empty": "exhaustion",
+  "done with everything": "exhaustion",
+  // ── sad, down ──
+  "sad": "sadness", "sadness": "sadness", "unhappy": "sadness", "cry": "sadness",
+  "crying": "sadness", "cried": "sadness", "tears": "sadness", "upset": "sadness",
+  "miserable": "sadness", "lowkey sad": "sadness", "feeling down": "sadness",
+  "feeling blue": "sadness", "gloomy": "sadness", "depressed": "sadness", "not okay": "sadness",
+  "not ok": "sadness", "not good": "sadness", "not happy": "sadness", "bad day": "sadness",
+  "awful": "sadness", "terrible": "sadness", "rough day": "exhaustion",
+  // ── mad, annoyed ──
+  "mad": "anger", "angry": "anger", "furious": "anger", "hate": "anger", "pissed": "anger",
+  "pissed off": "anger", "rage": "anger", "fuming": "anger", "annoy*": "frustration",
+  "frustrat*": "frustration", "irritat*": "frustration", "ugh": "frustration",
+  "salty": "frustration", "over it": "frustration", "so done": "frustration",
+  "done with this": "frustration", "fed up": "frustration", "sick of": "frustration",
+  "sucks": "frustration", "unfair": "frustration", "not fair": "frustration",
+  "bad mood": "frustration", "grumpy": "frustration",
+  // ── worried, stressed, scared ──
   "nervous": "anxiety", "worr*": "anxiety", "anxious": "anxiety", "anxiety": "anxiety",
-  "stress*": "anxiety", "panic*": "anxiety", "overthink*": "anxiety",
-  "scared": "fear", "afraid": "fear", "terrified": "fear",
-  "lonely": "loneliness", "loneliness": "loneliness", "alone": "loneliness", "isolated": "loneliness",
-  "bored": "boredom", "boring": "boredom", "meh": "boredom",
-  "overwhelm*": "overwhelm",
-  "guilt*": "guilt",
-  "embarrass*": "shame", "ashamed": "shame", "cringe": "shame",
-  "jealous": "envy", "envious": "envy",
-  "confus*": "confusion", "idk": "confusion",
-  "hurt": "hurt", "betray*": "betrayal",
-  "numb": "numbness", "empty": "numbness",
+  "stress*": "anxiety", "stressed out": "anxiety", "panic*": "anxiety", "overthink*": "anxiety",
+  "freaking out": "anxiety", "freaked out": "anxiety", "on edge": "anxiety", "tense": "anxiety",
+  "uneasy": "anxiety", "panic attack": "anxiety", "spiral*": "anxiety", "restless": "anxiety",
+  "pressure": "anxiety", "test": "anxiety", "exam*": "anxiety", "grades": "anxiety",
+  "finals": "anxiety", "midterm*": "anxiety", "deadline*": "anxiety", "college apps": "anxiety",
+  "scared": "fear", "afraid": "fear", "terrified": "fear", "scary": "fear",
+  // ── too much ──
+  "overwhelm*": "overwhelm", "too much": "overwhelm", "swamped": "overwhelm",
+  "overloaded": "overwhelm", "cant handle": "overwhelm", "homework": "overwhelm",
+  "overstimulated": "overwhelm",
+  // ── lonely, left out ──
+  "lonely": "loneliness", "loneliness": "loneliness", "alone": "loneliness",
+  "isolated": "loneliness", "no one": "loneliness", "nobody": "loneliness",
+  "invisible": "loneliness", "left out": "rejection", "ignored": "rejection",
+  "ghosted": "rejection", "left on read": "rejection", "left me on read": "rejection", "rejected": "rejection",
+  "rejection": "rejection", "excluded": "rejection", "not invited": "rejection",
+  "dumped": "rejection",
+  // ── bored ──
+  "bored": "boredom", "boring": "boredom", "meh": "boredom", "nothing to do": "boredom",
+  // ── guilt, embarrassed ──
+  "guilt*": "guilt", "my fault": "guilt", "regret*": "guilt", "feel bad": "guilt",
+  "messed up": "guilt", "screwed up": "guilt", "embarrass*": "shame", "ashamed": "shame",
+  "cringe": "shame", "awkward": "shame", "humiliat*": "shame", "hate myself": "shame",
+  "not good enough": "shame", "not enough": "shame", "insecure": "shame",
+  // ── jealous ──
+  "jealous": "envy", "envious": "envy", "envy": "envy", "fomo": "envy",
+  // ── confused, lost ──
+  "confus*": "confusion", "idk": "confusion", "dont know": "confusion", "unsure": "confusion",
+  "not sure": "confusion", "mixed feelings": "confusion", "conflicted": "confusion",
+  "feel lost": "confusion", "feeling lost": "confusion", "feel off": "confusion",
+  // ── hurt (feelings) ──
+  "hurt": "hurt", "hurts": "hurt", "hurt my feelings": "hurt", "feelings hurt": "hurt",
+  "heartbroken": "hurt", "broke my heart": "hurt", "offended": "hurt", "bullied": "hurt",
+  "betray*": "betrayal", "backstab*": "betrayal", "lied to me": "betrayal",
+  "cheated on": "betrayal",
+  // ── numb, empty ──
+  "numb": "numbness", "empty": "numbness", "blah": "numbness", "feel nothing": "numbness",
+  "dont care": "numbness",
+  // ── missing, the past, loss ──
   "miss": "longing", "missing": "longing", "missed": "longing", "homesick": "longing",
-  "nostalgic": "nostalgia",
-  "grief": "grief", "griev*": "grief", "died": "grief",
-  "vulnerable": "vulnerability"
+  "nostalgic": "nostalgia", "good old days": "nostalgia", "used to": "nostalgia", "grief": "grief",
+  "griev*": "grief", "died": "grief", "passed away": "grief", "funeral": "grief",
+  "broke up": "grief", "break up": "grief", "breakup": "grief",
+  // ── exposed, stuck, let down ──
+  "vulnerable": "vulnerability", "exposed": "vulnerability", "opened up": "vulnerability",
+  "put myself out there": "vulnerability", "hopeless": "helplessness", "helpless": "helplessness",
+  "stuck": "helplessness", "trapped": "helplessness", "unmotivated": "helplessness",
+  "no motivation": "helplessness", "disappoint*": "disappointment", "let down": "disappointment",
+  "let me down": "disappointment", "bummed": "disappointment", "crushed": "disappointment",
+  "fail*": "disappointment"
 };
 
-// Words that cancel the keyword right after them ("not happy").
-const KEYWORD_NEGATORS = ["not", "no", "never", "dont", "don't", "isnt", "isn't", "wasnt", "wasn't",
-  "arent", "aren't", "cant", "can't", "didnt", "didn't", "hardly", "barely"];
+// Words that cancel a keyword if they come in the 2 words before it ("not happy").
+// Apostrophes are ignored, so "dont" also covers "don't".
+const KEYWORD_NEGATORS = ["not", "no", "never", "dont", "isnt", "wasnt", "arent", "cant",
+  "didnt", "doesnt", "wont", "hardly", "barely", "aint"];
 
 // ──────────────────────────────────────────────
 //  5. EMOTION PROFILES
@@ -659,7 +743,9 @@ const SAFETY = {
     "cut myself", "cutting myself",
     "don't want to be here", "dont want to be here",
     "don't want to live", "dont want to live",
-    "no reason to live", "better off without me", "better off dead"
+    "no reason to live", "better off without me", "better off dead",
+    "kms", "unalive", "unalive myself", "unaliving", "unaliving myself",
+    "end my life", "take my life"
   ]
 };
 

@@ -1,5 +1,5 @@
 /* ═══════════════════════════════════════════════════════════════════
-   FEELING COMPASS 2.1 — APP LOGIC  (js/app.js)
+   FEELING COMPASS 2.2 — APP LOGIC  (js/app.js)
    You usually don't need to edit this file. Words live in js/data.js.
    Sections:
      A. Helpers (escaping, safe storage)
@@ -79,40 +79,77 @@
 
   // ───────────────────────── B. SCORING + SAFETY ────────────────────────────
   // Words typed in a "Something else?" box → emotion keys (from KEYWORDS).
-  // Whole words or stems ("excit*"), case-insensitive, each keyword counted
-  // once per box, skipped right after "not"/"don't"/etc., max 3 per box.
+  // Phrases ("burnt out") are matched before single words, and words used by a
+  // phrase can't count again. Stems end in "*". Apostrophes are ignored.
+  // Each keyword counts once per box; it's skipped if a negator ("not",
+  // "don't"…) is in the 2 words before it; max 3 points per box.
   const KEYWORD_CAP = 3;
-  function keywordEmotions(text) {
-    const words = normalizeText(text).match(/[a-z']+/g) || [];
+  let compiledKeywords = null;
+  function stripApos(w) { return w.replace(/'/g, ""); }
+  function compileKeywords() {
     const kw = (typeof KEYWORDS !== "undefined" && KEYWORDS) || {};
-    const negators = (typeof KEYWORD_NEGATORS !== "undefined" && KEYWORD_NEGATORS) || [];
-    const keys = Object.keys(kw);
-    const used = {};
-    const out = [];
-    for (let i = 0; i < words.length && out.length < KEYWORD_CAP; i++) {
-      const w = words[i];
-      if (i > 0 && negators.indexOf(words[i - 1]) !== -1) continue;
-      for (let k = 0; k < keys.length; k++) {
-        const key = keys[k];
-        const stem = key.charAt(key.length - 1) === "*";
-        const base = stem ? key.slice(0, -1) : key;
-        const hit = stem ? w.indexOf(base) === 0 : w === base;
-        if (hit && !used[key]) {
-          used[key] = true;
-          if (PROFILES[kw[key]]) out.push(kw[key]);
-          break;
+    compiledKeywords = Object.keys(kw).map(function (key) {
+      return {
+        key: key,
+        emotion: kw[key],
+        parts: key.trim().split(/\s+/).map(function (t) {
+          const stem = t.charAt(t.length - 1) === "*";
+          return { base: stripApos(stem ? t.slice(0, -1) : t), stem: stem };
+        })
+      };
+    }).filter(function (k) { return PROFILES[k.emotion]; })
+      // longest phrases first, so "burnt out" wins over a single word
+      .sort(function (x, y) { return y.parts.length - x.parts.length; });
+    return compiledKeywords;
+  }
+  // Returns the matches in the order they appear in the text (max 3).
+  function keywordMatches(text) {
+    const list = compiledKeywords || compileKeywords();
+    const negators = ((typeof KEYWORD_NEGATORS !== "undefined" && KEYWORD_NEGATORS) || []).map(stripApos);
+    // Split into chunks at punctuation, so "No. I'm happy" isn't read as "not happy".
+    const tokens = [];
+    normalizeText(text).split(/[.!?,;:()\n]+/).forEach(function (chunk, c) {
+      (chunk.match(/[a-z0-9']+/g) || []).forEach(function (w) {
+        w = stripApos(w);
+        if (w) tokens.push({ w: w, chunk: c, used: false });
+      });
+    });
+    const found = [];
+    list.forEach(function (k) {
+      const n = k.parts.length;
+      let counted = false;
+      for (let i = 0; i + n <= tokens.length; i++) {
+        let ok = true;
+        for (let j = 0; j < n && ok; j++) {
+          const t = tokens[i + j], part = k.parts[j];
+          ok = !t.used && t.chunk === tokens[i].chunk &&
+            (part.stem ? t.w.indexOf(part.base) === 0 : t.w === part.base);
         }
+        if (!ok) continue;
+        for (let j = 0; j < n; j++) tokens[i + j].used = true;
+        let negated = false;
+        for (let b = 1; b <= 2; b++) {
+          const prev = tokens[i - b];
+          if (prev && prev.chunk === tokens[i].chunk && negators.indexOf(prev.w) !== -1) negated = true;
+        }
+        if (!negated && !counted) { counted = true; found.push({ key: k.key, emotion: k.emotion, at: i }); }
       }
-    }
-    return out;
+    });
+    return found.sort(function (x, y) { return x.at - y.at; }).slice(0, KEYWORD_CAP);
+  }
+  function keywordEmotions(text) {
+    return keywordMatches(text).map(function (m) { return m.emotion; });
   }
 
   // Simple, honest scoring: each selected option adds 1 point to each emotion
   // it maps to. Each keyword found in a "Something else?" box adds 1 point
-  // (max 3 per box). The weather adds a small nudge. Top 4 emotions are returned.
-  function scoreEmotions(selectedOptions, weatherScore, writeIns) {
-    const scores = {};
-    const order = []; // remember first-seen order to break ties consistently
+  // (max 3 per box). The weather adds a small nudge. Top 4 emotions are shown.
+  // Typed feelings always show: the top 1–2 emotions from the write-ins are
+  // guaranteed a place (they take the last slots if they'd be pushed out).
+  const WRITE_IN_GUARANTEE = 2;
+  function scoreDetail(selectedOptions, weatherScore, writeIns) {
+    const scores = {}, order = [];
+    const wordScores = {}, wordOrder = [];
     function add(emotion, points) {
       if (!PROFILES[emotion]) return;
       if (!(emotion in scores)) { scores[emotion] = 0; order.push(emotion); }
@@ -122,17 +159,39 @@
       (EMOTION_MAP[opt] || []).forEach(function (e) { add(e, 1); });
     });
     (writeIns || []).forEach(function (t) {
-      keywordEmotions(t).forEach(function (e) { add(e, 1); });
+      keywordEmotions(t).forEach(function (e) {
+        add(e, 1);
+        if (!(e in wordScores)) { wordScores[e] = 0; wordOrder.push(e); }
+        wordScores[e] += 1;
+      });
     });
     const weights = WEATHER_WEIGHTS[weatherScore];
     if (weights) Object.keys(weights).forEach(function (e) { add(e, weights[e]); });
 
-    const top = order
+    const ranked = order
       .filter(function (e) { return scores[e] > 0; })
-      .sort(function (a, b) { return (scores[b] - scores[a]) || (order.indexOf(a) - order.indexOf(b)); })
-      .slice(0, 4);
+      .sort(function (a, b) { return (scores[b] - scores[a]) || (order.indexOf(a) - order.indexOf(b)); });
+    const top = ranked.slice(0, 4);
+    const fromWords = wordOrder.slice().sort(function (a, b) {
+      return (wordScores[b] - wordScores[a]) || (wordOrder.indexOf(a) - wordOrder.indexOf(b));
+    });
+    const guaranteed = fromWords.slice(0, WRITE_IN_GUARANTEE);
+    guaranteed.forEach(function (g) {
+      if (top.indexOf(g) !== -1) return;
+      if (top.length < 4) { top.push(g); return; }
+      // replace the lowest slot that isn't itself a guaranteed write-in (never slot 0)
+      for (let i = top.length - 1; i > 0; i--) {
+        if (guaranteed.indexOf(top[i]) === -1) { top[i] = g; return; }
+      }
+    });
     if (top.length === 0) top.push("confusion");
-    return top;
+    return {
+      emotions: top,
+      fromWords: top.filter(function (e) { return wordScores[e] > 0; })
+    };
+  }
+  function scoreEmotions(selectedOptions, weatherScore, writeIns) {
+    return scoreDetail(selectedOptions, weatherScore, writeIns).emotions;
   }
 
   function escapeRegExp(s) { return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); }
@@ -161,7 +220,7 @@
 
   // For the automated tests (Node). Browsers skip this.
   if (typeof module !== "undefined" && module.exports) {
-    module.exports = { scoreEmotions: scoreEmotions, keywordEmotions: keywordEmotions, needsSafetyCard: needsSafetyCard, esc: esc };
+    module.exports = { scoreEmotions: scoreEmotions, scoreDetail: scoreDetail, keywordMatches: keywordMatches, keywordEmotions: keywordEmotions, needsSafetyCard: needsSafetyCard, esc: esc };
   }
   if (typeof document === "undefined") return; // not in a browser — stop here
 
@@ -309,6 +368,7 @@
         '<p class="lead">If you\'re in pain, thinking about hurting yourself, or just don\'t feel okay, please reach out to a real person. You deserve support, and these people want to hear from you.</p>' +
         '<div class="safety-card">' + helpResourcesHtml() + '</div>' +
         '<p class="muted small">Feeling Compass is a reflection tool. It can\'t respond to you, and it isn\'t a substitute for professional care.</p>' +
+        (lastResult && lastResult.safety ? '<p class="small"><a href="#/results">See my reflection</a> — it will still be here.</p>' : '') +
       '</section>';
   }
 
@@ -324,13 +384,14 @@
         '<p>— Olivia</p>' +
         '<h2>How the emotion matching works</h2>' +
         '<p>Honestly? It\'s simple. Every option you can tap is linked to a few emotions. Each option you choose adds one point to those emotions, and your "inner weather" adds a small nudge. The emotions with the most points are shown as your results.</p>' +
-        '<p>If you type in one of the little "Something else?" boxes, it looks for simple words from a short list (like "tired," "happy," or "worried"). Each word it finds adds one point to a matching emotion, up to 3 points per box. It skips a word that comes right after "not" or "don\'t," but it doesn\'t understand whole sentences, so it can miss things or guess wrong.</p>' +
+        '<p>If you type in one of the little "Something else?" boxes, it looks for everyday words and short phrases from a list of about 300 (like "tired," "lowkey sad," "burnt out," or "can\'t sleep"). Phrases are checked first, so "burnt out" counts once, not twice. Each match adds one point to a matching emotion, up to 3 points per box. It skips a word if "not" or "don\'t" comes just before it, but it doesn\'t understand whole sentences, so it can miss things or guess wrong. If it can\'t match anything in a box, your results will say so.</p>' +
+        '<p>Because you took the time to type something, the top one or two feelings from your own words always show up in your results (marked "from your words"), even if your tapped options scored higher.</p>' +
         '<p>That\'s it. It is <strong>not</strong> artificial intelligence, and it is <strong>not</strong> a diagnosis. Your longer journal writing isn\'t scored at all — it, and the little boxes, are only checked for a few words that suggest you might need support right now. The results are possibilities — you know yourself best.</p>' +
         '<p>All of the writing — the questions, the emotions, the reflections — was written and reviewed by a person, not generated on the spot.</p>' +
         '<h2>What it isn\'t</h2>' +
         '<p>Feeling Compass is not therapy and not a substitute for professional care. If you\'re struggling, please talk to someone you trust or <a href="#/help">reach out for support</a>.</p>' +
         '<h2>Credits</h2>' +
-        '<p>Made by Olivia. Version 2.1.</p>' +
+        '<p>Made by Olivia. Version 2.2.</p>' +
         '<p class="muted small">Fonts: Cormorant Garamond and Inter, via Google Fonts.</p>' +
       '</section>';
   }
@@ -445,6 +506,7 @@
     }
 
     form.className = "step theme-" + theme + (reducedMotion() ? "" : " step-enter");
+    rendering = true; // ignore stray "change" events from the old contents while they're replaced
     form.innerHTML =
       '<div class="step-card-main">' +
         '<p class="q-number">' + (s === 0 ? "Start here" : s <= 4 ? "Question " + s + " of 4" : "Your words") + "</p>" +
@@ -457,6 +519,7 @@
         '<button type="button" class="btn btn-link" data-nav="skip">Skip</button>' +
         '<button type="submit" class="btn btn-primary" data-nav="next">' + (s === TOTAL_STEPS - 1 ? "Reflect" : "Next") + ' <span aria-hidden="true">→</span></button>' +
       "</div>";
+    rendering = false;
 
     updateSelectedCount();
     form.querySelector('[data-nav="back"]').addEventListener("click", function () { saveStep(); prevStep(); });
@@ -473,7 +536,8 @@
     });
   }
 
-  function onStepChange() { saveStep(); updateSelectedCount(); }
+  let rendering = false;
+  function onStepChange() { if (rendering) return; saveStep(); updateSelectedCount(); }
 
   function updateSelectedCount() {
     const el = main.querySelector(".selected-count");
@@ -514,6 +578,13 @@
   }
 
   function moveTo(step) {
+    // Answers are already saved (or cleared by Skip) at this point. Blur a focused
+    // box while ignoring its "change" event, so it can't save into the wrong step.
+    const form = document.getElementById("step-form");
+    if (form && document.activeElement && form.contains(document.activeElement)) {
+      rendering = true;
+      document.activeElement.blur();
+    }
     checkIn.step = step;
     renderStep();
     window.scrollTo(0, 0);
@@ -534,13 +605,17 @@
     // The safety words are checked in the journal AND in every "Something else?" box.
     const safety = needsSafetyCard(selected, [checkIn.text].concat(writeInTexts).join("\n|\n"));
     // If the safety card shows, don't let a sunny weather add cheerful emotions on top of it.
-    const emotions = scoreEmotions(selected, safety ? null : checkIn.weather, writeInTexts);
+    const detail = scoreDetail(selected, safety ? null : checkIn.weather, writeInTexts);
+    const emotions = detail.emotions;
+    // Remember which boxes had words we couldn't match, for a gentle note.
+    writeIns.forEach(function (o) { o.matched = keywordMatches(o.text).length > 0; });
     const primary = PROFILES[emotions[0]];
     lastResult = {
       date: new Date().toISOString(),
       weather: checkIn.weather,
       selected: selected,
       emotions: emotions,
+      fromWords: detail.fromWords,
       other: writeIns,
       text: checkIn.text.trim(),
       question: primary.question,
@@ -548,6 +623,8 @@
       saved: false
     };
     checkIn = null; // the next visit to "Check in" starts fresh
+    // Safety first: skip "Reflecting…" and open the Need help page right away.
+    if (safety) { go("help"); return; }
     if (reducedMotion()) { go("results"); return; }
     main.innerHTML =
       '<section class="container narrow reflecting" aria-busy="true">' +
@@ -601,7 +678,9 @@
     }
     if (r.text) { out.push("WHAT YOU SHARED"); out.push(r.text); out.push(""); }
     out.push("YOU MIGHT BE FEELING");
-    out.push(ps.map(function (p) { return p.label; }).join(", "));
+    out.push(r.emotions.filter(function (k) { return PROFILES[k]; }).map(function (k) {
+      return PROFILES[k].label + ((r.fromWords || []).indexOf(k) !== -1 ? " (from your words)" : "");
+    }).join(", "));
     out.push("");
     out.push("WHY THIS MAKES SENSE");
     ps.slice(0, 3).forEach(function (p) { out.push("- " + p.label + ": " + p.description); });
@@ -628,10 +707,21 @@
   }
 
   // "Something else?" answers, shown with the question they belong to.
-  function writeInsHtml(list) {
+  // showNote: on the results page, add a gentle note under boxes with no matched words.
+  function writeInsHtml(list, showNote) {
     return '<ul class="shared-other">' + list.map(function (o) {
-      return '<li><span class="shared-other-q">' + esc(o.title) + '</span> <span class="shared-other-text">“' + esc(o.text) + "”</span></li>";
+      return '<li><span class="shared-other-q">' + esc(o.title) + '</span> <span class="shared-other-text">“' + esc(o.text) + "”</span>" +
+        (showNote && o.matched === false ? '<span class="no-match-note">' + esc(NO_MATCH_NOTE) + "</span>" : "") + "</li>";
     }).join("") + "</ul>";
+  }
+  const NO_MATCH_NOTE = "We couldn't match these words to a feeling, but they still matter. Try the journal box, or pick the closest option next time.";
+
+  // An emotion pill; feelings that came from typed words get a small tag.
+  function pillHtml(p, key, fromWords, small) {
+    const typed = (fromWords || []).indexOf(key) !== -1;
+    return '<li class="emotion-pill' + (small ? " small" : "") + (typed ? " from-words" : "") + '" style="--accent:' + esc(p.accent) + '">' +
+      '<span class="pill-dot" aria-hidden="true"></span>' + esc(p.label) +
+      (typed ? '<span class="pill-tag">from your words</span>' : "") + "</li>";
   }
 
   function safetyCardHtml(extraClass) {
@@ -650,8 +740,8 @@
     const primary = ps[0];
     const w = weatherFor(r.weather);
 
-    const pills = ps.map(function (p) {
-      return '<li class="emotion-pill" style="--accent:' + esc(p.accent) + '"><span class="pill-dot" aria-hidden="true"></span>' + esc(p.label) + "</li>";
+    const pills = r.emotions.filter(function (k) { return PROFILES[k]; }).map(function (k) {
+      return pillHtml(PROFILES[k], k, r.fromWords, false);
     }).join("");
     const why = ps.slice(0, 3).map(function (p) {
       return '<div class="emotion-reason" style="--accent:' + esc(p.accent) + '"><strong>' + esc(p.label) + ":</strong> " + esc(p.description) + "</div>";
@@ -660,7 +750,7 @@
 
     const sharedBits = [];
     if (w) sharedBits.push('<p class="shared-weather"><span aria-hidden="true">' + esc(w.icon) + "</span> Inner weather: <strong>" + esc(w.label) + "</strong></p>");
-    if (r.other && r.other.length) sharedBits.push(writeInsHtml(r.other));
+    if (r.other && r.other.length) sharedBits.push(writeInsHtml(r.other, true));
     if (r.text) sharedBits.push('<p class="journal-summary-text">' + escMultiline(r.text) + "</p>");
     else if (!w && !(r.other && r.other.length)) sharedBits.push('<p class="muted">You didn\'t write anything this time — that\'s completely okay.</p>');
 
@@ -860,6 +950,7 @@
       date: r.date,
       weather: r.weather,
       emotions: r.emotions.slice(),
+      fromWords: (r.fromWords || []).slice(),
       other: (r.other || []).map(function (o) { return { id: o.id, title: o.title, text: o.text }; }),
       text: r.text,
       question: r.question,
@@ -948,8 +1039,9 @@
       const items = newestFirst.map(function (e) {
         const w = weatherFor(e.weather);
         const ps = profileList(e.emotions || []);
-        const pills = ps.map(function (p) {
-          return '<li class="emotion-pill small" style="--accent:' + esc(p.accent) + '"><span class="pill-dot" aria-hidden="true"></span>' + esc(p.label) + "</li>";
+        const fw = Array.isArray(e.fromWords) ? e.fromWords : [];
+        const pills = (e.emotions || []).filter(function (k) { return PROFILES[k]; }).map(function (k) {
+          return pillHtml(PROFILES[k], k, fw, true);
         }).join("");
         return '<li class="entry">' +
           "<details>" +

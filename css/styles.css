@@ -1,5 +1,5 @@
 /* ═══════════════════════════════════════════════════════════════════
-   FEELING COMPASS 2.1 — STYLES
+   FEELING COMPASS 2.2 — STYLES
    Colors live in the :root block below (light) and the dark blocks after it.
    ═══════════════════════════════════════════════════════════════════ */
 
@@ -481,6 +481,15 @@ fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
 }
 .emotion-pill.small { font-size: 1rem; padding: 4px 12px 4px 10px; }
 .pill-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--accent); flex-shrink: 0; }
+.emotion-pill.from-words { border-style: dashed; }
+.pill-tag {
+  font-family: var(--sans); font-size: .68rem; font-weight: 600; letter-spacing: .03em;
+  color: var(--text-mid); background: var(--surface); border-radius: 999px; padding: 2px 8px;
+  white-space: nowrap;
+}
+.emotion-pill.small .pill-tag { font-size: .62rem; padding: 1px 6px; }
+.no-match-note { display: block; margin-top: 6px; font-size: .85rem; color: var(--text-light); line-height: 1.45; }
+.no-match-note::before { content: "♡ "; color: var(--pink-deep); }
 .emotion-reason { padding: 12px 0 12px 16px; border-left: 3px solid var(--accent, var(--lavender)); margin-bottom: 8px; }
 .emotion-reason:last-child { margin-bottom: 0; }
 .emotion-reason strong { color: var(--text); }

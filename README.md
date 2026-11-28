@@ -1,4 +1,4 @@
-# Feeling Compass 2.1
+# Feeling Compass 2.2
 
 A cute, private emotional check-in and journal that runs entirely in your web browser.
 
@@ -10,7 +10,7 @@ You pick your "inner weather," tap what feels true about what happened, how you'
 
 - **No accounts, no servers, no tracking.** Saved entries stay in your browser on your device.
 - **Free to host.** It's plain HTML, CSS, and JavaScript, so it runs on GitHub Pages at no cost.
-- **Not a diagnosis.** It uses simple, honest scoring: each option you tap adds points to a few emotions, and simple words typed in a "Something else?" box (like "tired" or "happy") add a point too. It is not AI.
+- **Not a diagnosis.** It uses simple, honest scoring: each option you tap adds points to a few emotions, and everyday words or phrases typed in a "Something else?" box (like "tired," "lowkey sad," or "burnt out") add a point too. The top feelings from your own words always show up, marked "from your words." It is not AI.
 
 ---
 
@@ -44,17 +44,24 @@ Open `js/data.js` in any text editor (TextEdit in plain-text mode, Notepad, or V
 1. **WEATHER**: the five "inner weather" choices.
 2. **Q1 – Q4**: the checkbox options for each question. The order is on purpose: happy, in-between, body, and hard options are mixed together, each list starts with a good feeling, and there are never more than 2 hard options in a row. Keep that mix if you add options (there are no "Added in" markers anymore, since the lists are mixed).
 3. **EMOTION_MAP**: which emotions each option points to. Every option in Q1–Q4 needs a matching line here, spelled **exactly** the same.
-4. **KEYWORDS**: simple words that count when someone types in a "Something else?" box, and the emotion each one points to (for example `"tired": "rundown"`). Add `*` to the end to match the start of a word (`"excit*"` matches excited and exciting). Each box adds at most 3 points, and a word right after "not" or "don't" is skipped. The big journal box is **not** scored with these.
+4. **KEYWORDS**: about 300 everyday words and short phrases (including slang like "lowkey sad," "burnt out," "salty," or "ghosted") that count when someone types in a "Something else?" box, and the emotion each one points to. The big journal box is **not** scored with these. How they work:
+   - Capital letters and apostrophes don't matter (`"cant sleep"` also matches "Can't sleep").
+   - Phrases are checked before single words, and words used by a phrase don't count twice ("burnt out" is one match).
+   - Add `*` to the end of a word to match the start of it (`"excit*"` matches excited and exciting).
+   - Each box adds at most 3 points. A word or phrase is skipped if "not," "don't," "never," etc. comes in the 2 words before it.
+   - The top 1–2 feelings from someone's own words are always shown in their results, with a small "from your words" tag. If nothing in a box matches, the results show a gentle note under it.
+   - **To add one:** copy any line like `"tired": "rundown",`, change the word or phrase on the left (lowercase), and change the emotion on the right to one of the keys in PROFILES (like `"joy"`, `"calm"`, `"anxiety"`). Keep the comma after it.
+   - **Watch for double meanings.** "Dead," "dying," and "kill" are left out on purpose because teens often use them for laughing ("I'm dead 😂"). Never add self-harm words here; those only go in SAFETY.
 5. **PROFILES**: the writing for each emotion: `label`, `accent` (a color), `description`, `deeper`, `need`, `question`. The v2.1 ones (Happiness, Calm, Connection, Playfulness, Run-down, Boredom) are at the bottom.
 6. **QUESTIONS**: the title, hint, and color theme for each question screen.
 7. **WEATHER_WEIGHTS**: how much the weather nudges the results.
-8. **SAFETY**: the crisis resources, plus the words that make the support card appear. These words are checked in the journal box **and** in every "Something else?" box.
+8. **SAFETY**: the crisis resources, plus the words that send someone **straight to the Need help page** (they can still open their reflection from there, and it shows the support card first). These words are checked in the journal box **and** in every "Something else?" box.
 
 **Rules so nothing breaks:**
 - Keep every quote `"`, comma `,`, and bracket `[ ] { }` where it is.
 - To use an apostrophe inside text, use the same kind as the rest of the file (`'`).
 - If you add an option to Q1–Q4, add the same text to EMOTION_MAP.
-- If you add a keyword, use one word with no spaces, and point it to an emotion that exists in PROFILES.
+- If you add a keyword, use lowercase words with single spaces between them, and point it to an emotion that exists in PROFILES.
 - If you add a new emotion, copy a whole profile block in PROFILES, rename it, and fill in all six fields.
 - After any edit, open `index.html` and do a full test check-in.
 
