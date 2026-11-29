@@ -109,3 +109,6 @@ Feeling Compass has no accounts, no servers, and no tracking. Anything a visitor
 ## Important
 
 Feeling Compass is a reflection tool, not therapy, and not a substitute for professional care. If you or someone you know is struggling: in the US, call or text **988**, or text **HOME** to **741741**. Outside the US, visit **findahelpline.com**. If someone is in immediate danger, call local emergency services.
+
+## Google search
+Feeling Compass is listed in the studio-wide `sitemap.xml`, and covered by the `robots.txt`, in the Chill Nook homepage repo (`chillnook-home/`). Google only reads those files at the top of `chillnookstudio.github.io`, so this folder doesn't need its own. One Search Console property for `https://chillnookstudio.github.io/` covers this site. (Added 2026-11-28.)
