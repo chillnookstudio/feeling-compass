@@ -16,6 +16,8 @@ You pick your "inner weather," tap what feels true about what happened, how you'
 
 ## What's in this folder
 
+`LICENSE`: all rights reserved (added 2026-11-28; see Copyright).
+
 | File | What it is |
 |---|---|
 | `index.html` | The page itself (header, footer, and a spot where each screen is drawn) |
@@ -101,6 +103,11 @@ There's no custom domain, and none is needed.
 - Ask friends what they would type in a "Something else?" box, and add those everyday words to KEYWORDS (visitors' typing is never sent anywhere, so this has to be asked in person)
 
 ---
+
+## Copyright
+© 2026 Olivia · Chill Nook Studio. **All rights reserved.** See `LICENSE`.
+- Every page footer shows the © line, linked to the studio homepage.
+- The student chose this on purpose: no "ask to reuse" note and no open license. Don't add either unless they ask.
 
 ## Privacy in one paragraph
 
