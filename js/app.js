@@ -415,7 +415,8 @@
         '<ul class="check-list">' +
           '<li><strong>No accounts.</strong> You never sign up or log in.</li>' +
           '<li><strong>No servers.</strong> Your answers and writing are never sent anywhere. Everything runs inside your browser.</li>' +
-          '<li><strong>No tracking.</strong> No analytics, no ads, no cookies for tracking you.</li>' +
+          '<li><strong>No tracking.</strong> No ads, no cookies, and nothing that follows you around the web.</li>' +
+          '<li><strong>Anonymous visit counts.</strong> To know if Feeling Compass is helping anyone, we count visits with <a href="https://www.goatcounter.com/help/privacy" target="_blank" rel="noopener">GoatCounter</a>, a privacy-friendly counter. It only sees which page was opened (like "Journal"), how the visitor got here, screen size, browser type and rough country. It <strong>never</strong> sees anything you pick or write, uses no cookies, doesn\'t store IP addresses, and can\'t tell who you are. We only see totals.</li>' +
           '<li><strong>Saved entries live only in this browser.</strong> If you press "Save to my journal," the entry is stored in this browser\'s local storage on this device. It doesn\'t sync to your other devices.</li>' +
           '<li><strong>Anyone using this browser could see them.</strong> If you share a device, be mindful of what you save — or use the delete buttons in My Journal.</li>' +
           '<li><strong>Clearing your browser data deletes them.</strong> Clearing site data or history, or using a private window, will remove saved entries. There\'s no backup — use "Export all" if you want a copy.</li>' +

@@ -8,7 +8,7 @@ Made by Olivia · a [Chill Nook Studio](https://github.com/chillnookstudio) proj
 
 You pick your "inner weather," tap what feels true about what happened, how you're reacting, what you're doing, and what you wish could happen, and you can write in your own words if you want (there's a little "Something else?" box under every question for when nothing fits). Feeling Compass then shows the emotions that might be underneath, why they make sense, what you may need, and a question to sit with. You can read it as cards or as a letter to yourself, try a box-breathing exercise, and save entries to a private journal with a mood history strip.
 
-- **No accounts, no servers, no tracking.** Saved entries stay in your browser on your device.
+- **No accounts, no servers, no tracking.** Saved entries stay in your browser on your device. Visits are counted anonymously (see Visit counter).
 - **Free to host.** It's plain HTML, CSS, and JavaScript, so it runs on GitHub Pages at no cost.
 - **Not a diagnosis.** It uses simple, honest scoring: each option you tap adds points to a few emotions, and everyday words or phrases typed in a "Something else?" box (like "tired," "lowkey sad," or "burnt out") add a point too. The top feelings from your own words always show up, marked "from your words." It is not AI.
 
@@ -109,9 +109,16 @@ There's no custom domain, and none is needed.
 - Every page footer shows the © line, linked to the studio homepage.
 - The student chose this on purpose: no "ask to reuse" note and no open license. Don't add either unless they ask.
 
+## Visit counter (GoatCounter)
+- Anonymous visit counts, with no cookies and no personal data. Dashboard: https://chillnookstudio.goatcounter.com (one counter for the homepage, Feeling Compass and Piano Coach; exhale has its own).
+- Files: `js/count.js` (GoatCounter's script, self-hosted, ISC license) and `js/count-setup.js` (our settings: it counts ONLY the page name from a fixed list (home, check-in, results, journal, about, privacy, help; anything else becomes "other"), and counts again on each #/ page change. Added 2026-11-28; the privacy page explains it to visitors).
+- The security lock (CSP) allows only `https://chillnookstudio.goatcounter.com` for this.
+- To stop counting your own visits on a device, open the site with `#toggle-goatcounter` at the end of the address. Do it again to undo.
+- Counting is switched off automatically on your own computer (localhost).
+
 ## Privacy in one paragraph
 
-Feeling Compass has no accounts, no servers, and no tracking. Anything a visitor saves stays in their own browser's local storage on their own device. Clearing browser data deletes it, and anyone using the same browser could see it. The only outside service is Google Fonts, which loads the fonts, so Google can see the visitor's IP address. Nothing a visitor types is ever sent anywhere.
+Feeling Compass has no accounts, no servers, and no tracking. Visits are counted anonymously with GoatCounter (page names only, like "#/journal"; never anything a visitor picks or types). Anything a visitor saves stays in their own browser's local storage on their own device. Clearing browser data deletes it, and anyone using the same browser could see it. The only outside service is Google Fonts, which loads the fonts, so Google can see the visitor's IP address. Nothing a visitor types is ever sent anywhere.
 
 ## Important
 
