@@ -2,9 +2,9 @@
 
 A cute, private emotional check-in and journal that runs entirely in your web browser.
 
-**🧭 Try it: https://oliviainaloha11-dev.github.io/feeling-compass/**
+**🧭 Try it: https://chillnookstudio.github.io/feeling-compass/**
 
-Made by Olivia.
+Made by Olivia · a [Chill Nook Studio](https://github.com/chillnookstudio) project.
 
 You pick your "inner weather," tap what feels true about what happened, how you're reacting, what you're doing, and what you wish could happen, and you can write in your own words if you want (there's a little "Something else?" box under every question for when nothing fits). Feeling Compass then shows the emotions that might be underneath, why they make sense, what you may need, and a question to sit with. You can read it as cards or as a letter to yourself, try a box-breathing exercise, and save entries to a private journal with a mood history strip.
 
@@ -71,9 +71,9 @@ To change colors, edit the `:root` block at the top of `css/styles.css` (light m
 
 ## How it's published
 
-Feeling Compass is hosted free on **GitHub Pages** from this repository (branch `main`, root folder). It went live on **November 28, 2026** at:
+Feeling Compass is hosted free on **GitHub Pages** from this repository (branch `main`, root folder). It went live on **November 28, 2026** and moved into the **Chill Nook Studio** organization the same day. It's now at:
 
-**https://oliviainaloha11-dev.github.io/feeling-compass/**
+**https://chillnookstudio.github.io/feeling-compass/**
 
 There's no custom domain, and none is needed.
 
